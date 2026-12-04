@@ -41,7 +41,7 @@ const holdings = [
 ];
 
 export default function DashboardPage() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarToggled, setSidebarToggled] = useState(false);
   const [search, setSearch] = useState("");
 
   const filteredHoldings = holdings.filter((holding) =>
@@ -51,7 +51,9 @@ export default function DashboardPage() {
   );
 
   return (
-    <div className={`sb-dashboard ${sidebarOpen ? "sidebar-open" : ""}`}>
+    <div
+      className={`sb-dashboard ${sidebarToggled ? "sb-sidenav-toggled" : ""}`}
+    >
       <nav className="sb-topnav navbar navbar-expand navbar-dark bg-dark">
         <Link className="navbar-brand ps-3" to="/dashboard">
           İştirak Analiz
@@ -60,8 +62,8 @@ export default function DashboardPage() {
           className="btn btn-link btn-sm sidebar-toggle"
           type="button"
           aria-label="Menüyü aç veya kapat"
-          aria-expanded={sidebarOpen}
-          onClick={() => setSidebarOpen((open) => !open)}
+          aria-controls="layoutSidenav_nav"
+          onClick={() => setSidebarToggled((toggled) => !toggled)}
         >
           <span aria-hidden="true">☰</span>
         </button>
@@ -372,12 +374,12 @@ export default function DashboardPage() {
           </footer>
         </div>
       </div>
-      {sidebarOpen && (
+      {sidebarToggled && (
         <button
           className="sidebar-backdrop"
           type="button"
           aria-label="Menüyü kapat"
-          onClick={() => setSidebarOpen(false)}
+          onClick={() => setSidebarToggled(false)}
         />
       )}
     </div>
