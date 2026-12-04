@@ -3,6 +3,7 @@ import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
 import ForgotPasswordPage from "../pages/ForgotPasswordPage";
 import DashboardPage from "../pages/DashboardPage";
+import NotFoundPage from "../pages/NotFoundPage";
 
 export default function AppRoutes() {
   const navigate = useNavigate();
@@ -30,7 +31,7 @@ export default function AppRoutes() {
           <ForgotPasswordPage onSwitchToLogin={() => navigate("/login")} />
         }
       />
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }
