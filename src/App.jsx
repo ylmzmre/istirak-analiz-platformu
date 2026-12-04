@@ -8,12 +8,14 @@ import {
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import DashboardPage from "./pages/DashboardPage";
 
 function AppRoutes() {
   const navigate = useNavigate();
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/dashboard" element={<DashboardPage />} />
       <Route
         path="/login"
         element={
