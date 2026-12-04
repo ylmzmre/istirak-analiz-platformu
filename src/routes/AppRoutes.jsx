@@ -4,6 +4,7 @@ import RegisterPage from "../pages/RegisterPage";
 import ForgotPasswordPage from "../pages/ForgotPasswordPage";
 import DashboardPage from "../pages/DashboardPage";
 import NotFoundPage from "../pages/NotFoundPage";
+import TablesPage from "../pages/TablesPage";
 
 export default function AppRoutes() {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/dashboard" element={<DashboardPage />} />
+      <Route path="/tables" element={<TablesPage />} />
       <Route
         path="/login"
         element={

@@ -1,47 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import "../assets/css/DashboardPage.css";
-
-const holdings = [
-  {
-    name: "Anadolu Enerji A.Ş.",
-    sector: "Enerji",
-    share: "%72",
-    value: "₺84.200.000",
-    status: "Aktif",
-  },
-  {
-    name: "Marmara Teknoloji A.Ş.",
-    sector: "Teknoloji",
-    share: "%51",
-    value: "₺62.750.000",
-    status: "Aktif",
-  },
-  {
-    name: "Ege Gıda Sanayi A.Ş.",
-    sector: "Gıda",
-    share: "%40",
-    value: "₺48.100.000",
-    status: "İncelemede",
-  },
-  {
-    name: "Başkent Lojistik A.Ş.",
-    sector: "Lojistik",
-    share: "%65",
-    value: "₺39.800.000",
-    status: "Aktif",
-  },
-  {
-    name: "Akdeniz Turizm A.Ş.",
-    sector: "Turizm",
-    share: "%35",
-    value: "₺27.450.000",
-    status: "İncelemede",
-  },
-];
+import DashboardLayout from "../components/DashboardLayout";
+import DataTable from "../components/DataTable";
+import { holdingTableColumns } from "../data/holdingTableColumns";
+import { holdings } from "../data/holdings";
 
 export default function DashboardPage() {
-  const [sidebarToggled, setSidebarToggled] = useState(false);
   const [search, setSearch] = useState("");
 
   const filteredHoldings = holdings.filter((holding) =>
@@ -51,95 +14,12 @@ export default function DashboardPage() {
   );
 
   return (
-    <div
-      className={`sb-dashboard ${sidebarToggled ? "sb-sidenav-toggled" : ""}`}
+    <DashboardLayout
+      activePage="dashboard"
+      searchValue={search}
+      onSearchChange={setSearch}
     >
-      <nav className="sb-topnav navbar navbar-expand navbar-dark bg-dark">
-        <Link className="navbar-brand ps-3" to="/dashboard">
-          İştirak Analiz
-        </Link>
-        <button
-          className="btn btn-link btn-sm sidebar-toggle"
-          type="button"
-          aria-label="Menüyü aç veya kapat"
-          aria-controls="layoutSidenav_nav"
-          onClick={() => setSidebarToggled((toggled) => !toggled)}
-        >
-          <span aria-hidden="true">☰</span>
-        </button>
-        <form
-          className="dashboard-search d-none d-md-flex ms-auto me-3"
-          role="search"
-          onSubmit={(event) => event.preventDefault()}
-        >
-          <input
-            className="form-control"
-            type="search"
-            placeholder="İştirak ara..."
-            aria-label="İştirak ara"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          <button className="btn btn-primary" type="submit" aria-label="Ara">
-            <span aria-hidden="true">⌕</span>
-          </button>
-        </form>
-        <div className="dropdown">
-          <button
-            className="btn btn-link text-white text-decoration-none dropdown-toggle"
-            type="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            Hesabım
-          </button>
-          <ul className="dropdown-menu dropdown-menu-end">
-            <li>
-              <Link className="dropdown-item" to="/login">
-                Çıkış yap
-              </Link>
-            </li>
-          </ul>
-        </div>
-      </nav>
-
-      <div id="layoutSidenav">
-        <aside id="layoutSidenav_nav" aria-label="Ana menü">
-          <nav className="sb-sidenav sb-sidenav-dark">
-            <div className="sb-sidenav-menu">
-              <div className="nav">
-                <div className="sb-sidenav-menu-heading">Genel</div>
-                <a className="nav-link active" href="#dashboard">
-                  <span className="sb-nav-link-icon" aria-hidden="true">
-                    ◫
-                  </span>
-                  Dashboard
-                </a>
-                <div className="sb-sidenav-menu-heading">Analiz</div>
-                <a className="nav-link" href="#analizler">
-                  <span className="sb-nav-link-icon" aria-hidden="true">
-                    ▥
-                  </span>
-                  Portföy Analizi
-                </a>
-                <a className="nav-link" href="#istirakler">
-                  <span className="sb-nav-link-icon" aria-hidden="true">
-                    ▤
-                  </span>
-                  İştirakler
-                </a>
-              </div>
-            </div>
-            <div className="sb-sidenav-footer">
-              <div className="small">Oturum açık:</div>
-              İştirak Analiz Platformu
-            </div>
-          </nav>
-        </aside>
-
-        <div id="layoutSidenav_content">
-          <main id="dashboard">
-            <div className="container-fluid px-4">
+      <div className="container-fluid px-4">
               <div className="dashboard-heading">
                 <div>
                   <h1 className="mt-4">Dashboard</h1>
@@ -320,68 +200,16 @@ export default function DashboardPage() {
                     {filteredHoldings.length} kayıt
                   </span>
                 </div>
-                <div className="card-body table-responsive">
-                  <table className="table table-hover align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th scope="col">İştirak</th>
-                        <th scope="col">Sektör</th>
-                        <th scope="col">Pay Oranı</th>
-                        <th scope="col">Portföy Değeri</th>
-                        <th scope="col">Durum</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredHoldings.map((holding) => (
-                        <tr key={holding.name}>
-                          <th scope="row">{holding.name}</th>
-                          <td>{holding.sector}</td>
-                          <td>{holding.share}</td>
-                          <td>{holding.value}</td>
-                          <td>
-                            <span
-                              className={`badge ${
-                                holding.status === "Aktif"
-                                  ? "text-bg-success"
-                                  : "text-bg-warning"
-                              }`}
-                            >
-                              {holding.status}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                      {filteredHoldings.length === 0 && (
-                        <tr>
-                          <td colSpan="5" className="text-center text-muted">
-                            Aramanızla eşleşen iştirak bulunamadı.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
+                <div className="card-body">
+                  <DataTable
+                    columns={holdingTableColumns}
+                    rows={filteredHoldings}
+                    rowKey="name"
+                    pageSize={5}
+                  />
                 </div>
               </section>
-            </div>
-          </main>
-          <footer className="dashboard-footer py-4 bg-light mt-auto">
-            <div className="container-fluid px-4 d-flex justify-content-between small">
-              <span className="text-muted">
-                © {new Date().getFullYear()} İştirak Analiz Platformu
-              </span>
-              <Link to="/login">Oturumu kapat</Link>
-            </div>
-          </footer>
-        </div>
       </div>
-      {sidebarToggled && (
-        <button
-          className="sidebar-backdrop"
-          type="button"
-          aria-label="Menüyü kapat"
-          onClick={() => setSidebarToggled(false)}
-        />
-      )}
-    </div>
+    </DashboardLayout>
   );
 }
