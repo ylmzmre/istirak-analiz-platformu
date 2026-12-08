@@ -1,17 +1,10 @@
 import { useState } from "react";
+import { BarChart, ChevronRight, GraphUp, Table } from "react-bootstrap-icons";
 import DashboardLayout from "../components/DashboardLayout";
-import DataTable from "../components/DataTable";
-import { holdingTableColumns } from "../data/holdingTableColumns";
-import { holdings } from "../data/holdings";
+import "../assets/css/DashboardPage.css";
 
 export default function DashboardPage() {
   const [search, setSearch] = useState("");
-
-  const filteredHoldings = holdings.filter((holding) =>
-    Object.values(holding).some((value) =>
-      value.toLocaleLowerCase("tr").includes(search.toLocaleLowerCase("tr")),
-    ),
-  );
 
   return (
     <DashboardLayout
@@ -20,9 +13,9 @@ export default function DashboardPage() {
       onSearchChange={setSearch}
     >
       <div className="container-fluid px-4">
-        <div className="dashboard-heading">
+        <div className="dashboard-heading d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-2">
           <div>
-            <h1 className="mt-4">Dashboard</h1>
+            <h1 className="mt-4 mb-1">Dashboard</h1>
             <p className="text-muted mb-0">
               İştirak portföyünüzün genel görünümü
             </p>
@@ -37,49 +30,64 @@ export default function DashboardPage() {
         <div className="row">
           <div className="col-xl-3 col-md-6">
             <div className="card dashboard-stat bg-primary text-white mb-4">
-              <div className="card-body">
+              <div className="card-body d-flex flex-column gap-1">
                 <span>Toplam İştirak</span>
                 <strong>12</strong>
               </div>
-              <a className="card-footer" href="#istirakler">
+              <a
+                className="card-footer d-flex align-items-center justify-content-between text-white text-decoration-none"
+                href="#istirakler"
+              >
                 <span>İştirakleri Görüntüle</span>
-                <span aria-hidden="true">›</span>
+                <ChevronRight size={16} aria-hidden="true" />
               </a>
             </div>
           </div>
+
           <div className="col-xl-3 col-md-6">
             <div className="card dashboard-stat bg-warning text-white mb-4">
-              <div className="card-body">
+              <div className="card-body d-flex flex-column gap-1">
                 <span>Portföy Değeri</span>
                 <strong>₺284,5 Mn</strong>
               </div>
-              <a className="card-footer" href="#analizler">
+              <a
+                className="card-footer d-flex align-items-center justify-content-between text-white text-decoration-none"
+                href="#analizler"
+              >
                 <span>Detayları Görüntüle</span>
-                <span aria-hidden="true">›</span>
+                <ChevronRight size={16} aria-hidden="true" />
               </a>
             </div>
           </div>
+
           <div className="col-xl-3 col-md-6">
             <div className="card dashboard-stat bg-success text-white mb-4">
-              <div className="card-body">
+              <div className="card-body d-flex flex-column gap-1">
                 <span>Ortalama FAVÖK Marjı</span>
                 <strong>%18,6</strong>
               </div>
-              <a className="card-footer" href="#analizler">
+              <a
+                className="card-footer d-flex align-items-center justify-content-between text-white text-decoration-none"
+                href="#analizler"
+              >
                 <span>Analizi Görüntüle</span>
-                <span aria-hidden="true">›</span>
+                <ChevronRight size={16} aria-hidden="true" />
               </a>
             </div>
           </div>
+
           <div className="col-xl-3 col-md-6">
             <div className="card dashboard-stat bg-danger text-white mb-4">
-              <div className="card-body">
+              <div className="card-body d-flex flex-column gap-1">
                 <span>Risk İncelemesi</span>
                 <strong>2 iştirak</strong>
               </div>
-              <a className="card-footer" href="#istirakler">
+              <a
+                className="card-footer d-flex align-items-center justify-content-between text-white text-decoration-none"
+                href="#istirakler"
+              >
                 <span>İncelemeleri Görüntüle</span>
-                <span aria-hidden="true">›</span>
+                <ChevronRight size={16} aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -88,11 +96,13 @@ export default function DashboardPage() {
         <div className="row" id="analizler">
           <div className="col-xl-6">
             <section className="card mb-4">
-              <div className="card-header">
-                <span className="dashboard-card-icon" aria-hidden="true">
-                  ◌
-                </span>
-                Portföy Değişimi
+              <div className="card-header d-flex align-items-center gap-2">
+                <GraphUp
+                  size={16}
+                  className="text-secondary flex-shrink-0"
+                  aria-hidden="true"
+                />
+                <span>Portföy Değişimi</span>
               </div>
               <div className="card-body chart-body">
                 <svg
@@ -134,13 +144,16 @@ export default function DashboardPage() {
               </div>
             </section>
           </div>
+
           <div className="col-xl-6">
             <section className="card mb-4">
-              <div className="card-header">
-                <span className="dashboard-card-icon" aria-hidden="true">
-                  ▥
-                </span>
-                Sektöre Göre Dağılım
+              <div className="card-header d-flex align-items-center gap-2">
+                <BarChart
+                  size={16}
+                  className="text-secondary flex-shrink-0"
+                  aria-hidden="true"
+                />
+                <span>Sektöre Göre Dağılım</span>
               </div>
               <div className="card-body chart-body">
                 <svg
@@ -188,23 +201,24 @@ export default function DashboardPage() {
 
         <section className="card mb-4" id="istirakler">
           <div className="card-header d-flex justify-content-between align-items-center">
-            <span>
-              <span className="dashboard-card-icon" aria-hidden="true">
-                ▤
+            <span className="d-inline-flex align-items-center gap-2">
+              <Table
+                size={16}
+                className="text-secondary flex-shrink-0"
+                aria-hidden="true"
+              />
+              <span>İştirak Listesi</span>
+            </span>
+            {search && (
+              <span className="small text-muted">
+                Arama: <strong>{search}</strong>
               </span>
-              İştirak Listesi
-            </span>
-            <span className="small text-muted">
-              {filteredHoldings.length} kayıt
-            </span>
+            )}
           </div>
           <div className="card-body">
-            <DataTable
-              columns={holdingTableColumns}
-              rows={filteredHoldings}
-              rowKey="name"
-              pageSize={5}
-            />
+            <p className="text-muted small mb-0">
+              İştirak tablosu bu alana eklenecek.
+            </p>
           </div>
         </section>
       </div>
