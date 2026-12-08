@@ -1,0 +1,27 @@
+.weekly-entry-page {
+  color: #172033;
+}
+
+.weekly-num-input {
+  width: 68px;
+}
+
+.weekly-warning-row > td {
+  background-color: #fdf6ec !important;
+}
+
+.weekly-warning-box {
+  background-color: #fffbf5;
+  border: 1px solid #d9822b;
+  border-radius: 0.65rem;
+}
+
+.weekly-badge-done {
+  background-color: #097953;
+  color: #ffffff;
+}
+
+.weekly-badge-warning {
+  background-color: #b55309;
+  color: #ffffff;
+}

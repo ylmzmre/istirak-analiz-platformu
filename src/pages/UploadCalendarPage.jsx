@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Calendar3, FileEarmarkExcel } from "react-bootstrap-icons";
 import DashboardLayout from "../components/DashboardLayout";
 import {
@@ -11,7 +11,13 @@ import {
 import "../assets/css/UploadCalendarPage.css";
 
 export default function UploadCalendarPage() {
+  const navigate = useNavigate();
   const [selectedMonth, setSelectedMonth] = useState("mayis");
+
+  const goToWeeklyEntry = (monthId) => {
+    const targetMonth = monthId || selectedMonth;
+    navigate(`/weekly-entry?month=${encodeURIComponent(targetMonth)}`);
+  };
 
   const getStatusBadgeClass = (status) => {
     switch (status) {
@@ -45,7 +51,7 @@ export default function UploadCalendarPage() {
             <button
               type="button"
               className="btn btn-primary btn-sm fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2"
-              onClick={() => setSelectedMonth("kasim")}
+              onClick={() => goToWeeklyEntry(selectedMonth)}
             >
               <Calendar3 size={15} aria-hidden="true" />
               <span>Haftalık giriş</span>
@@ -147,7 +153,7 @@ export default function UploadCalendarPage() {
                         <button
                           type="button"
                           className="btn btn-outline-secondary btn-sm fw-semibold text-dark px-3 flex-shrink-0"
-                          onClick={() => setSelectedMonth(step.monthId)}
+                          onClick={() => goToWeeklyEntry(step.monthId)}
                         >
                           {step.actionLabel}
                         </button>

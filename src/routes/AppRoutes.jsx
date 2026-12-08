@@ -6,6 +6,7 @@ import DashboardPage from "../pages/DashboardPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import ExcelUploadPage from "../pages/ExcelUploadPage";
 import UploadCalendarPage from "../pages/UploadCalendarPage";
+import WeeklyEntryPage from "../pages/WeeklyEntryPage";
 
 export default function AppRoutes() {
   const navigate = useNavigate();
@@ -20,6 +21,7 @@ export default function AppRoutes() {
       <Route path="/dashboard" element={<DashboardPage />} />
       <Route path="/excel-upload" element={<ExcelUploadPage />} />
       <Route path="/upload-calendar" element={<UploadCalendarPage />} />
+      <Route path="/weekly-entry" element={<WeeklyEntryPage />} />
       <Route
         path="/login"
         element={

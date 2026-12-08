@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   ArrowCounterclockwise,
   ArrowRight,
@@ -34,6 +35,7 @@ export default function ExcelUploadPage() {
   const fileInputRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [message, setMessage] = useState("");
+  const [messageVariant, setMessageVariant] = useState("info");
   const [isDragging, setIsDragging] = useState(false);
 
   const processFile = (file) => {
@@ -41,12 +43,14 @@ export default function ExcelUploadPage() {
 
     if (!/\.(xlsx|xls|xlsm)$/i.test(file.name)) {
       setSelectedFile(null);
+      setMessageVariant("warning");
       setMessage("Lütfen .xlsx, .xls veya .xlsm uzantılı bir dosya seçin.");
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
     setSelectedFile(file);
+    setMessageVariant("info");
     setMessage("Dosya seçildi. İçerik henüz sunucuya gönderilmedi.");
   };
 
@@ -63,15 +67,18 @@ export default function ExcelUploadPage() {
   const resetUpload = () => {
     setSelectedFile(null);
     setMessage("");
+    setMessageVariant("info");
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleComplete = () => {
     if (!selectedFile) {
+      setMessageVariant("warning");
       setMessage("Devam etmek için önce bir Excel dosyası seçin.");
       return;
     }
 
+    setMessageVariant("info");
     setMessage(
       "Dosya seçildi ancak kalıcı yükleme için sunucu bağlantısı henüz yapılandırılmadı.",
     );
@@ -98,25 +105,23 @@ export default function ExcelUploadPage() {
           >
             Excel&apos;den yükle
           </button>
-          <button
-            className="btn btn-outline-secondary btn-sm fw-semibold"
-            type="button"
-            disabled
+          <Link
+            to="/weekly-entry"
+            className="btn btn-outline-secondary bg-white text-dark btn-sm fw-semibold"
           >
             Haftalık tablo
-          </button>
-          <button
-            className="btn btn-outline-secondary btn-sm fw-semibold"
-            type="button"
-            disabled
+          </Link>
+          <Link
+            to="/weekly-entry#tek-kayit-ekle"
+            className="btn btn-outline-secondary bg-white text-dark btn-sm fw-semibold"
           >
             Tek kayıt formu
-          </button>
+          </Link>
         </nav>
 
         <div className="row g-3">
           <div className="col-lg-6">
-            <section className="card border-0 shadow-sm rounded-3 mb-3">
+            <section className="card border-0 shadow-sm rounded-3 mb-4">
               <div className="card-body p-3 p-sm-4">
                 <h2 className="h6 fw-bold mb-3 d-flex align-items-center gap-2">
                   <FileEarmarkSpreadsheet
@@ -267,8 +272,17 @@ export default function ExcelUploadPage() {
                 </p>
 
                 {message && (
-                  <div className="alert alert-info py-2 small" role="status">
-                    {message}
+                  <div
+                    className={`alert alert-${messageVariant} py-2 small d-flex justify-content-between align-items-center gap-2`}
+                    role="status"
+                  >
+                    <span>{message}</span>
+                    <button
+                      type="button"
+                      className="btn-close btn-sm"
+                      aria-label="Kapat"
+                      onClick={() => setMessage("")}
+                    />
                   </div>
                 )}
 

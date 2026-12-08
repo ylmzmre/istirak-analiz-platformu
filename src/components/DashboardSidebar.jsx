@@ -4,6 +4,7 @@ import {
   CircleFill,
   Speedometer2,
   Upload,
+  Table,
 } from "react-bootstrap-icons";
 
 export default function DashboardSidebar({ activePage, isOpen, onClose }) {
@@ -63,6 +64,21 @@ export default function DashboardSidebar({ activePage, isOpen, onClose }) {
                   aria-hidden="true"
                 />
                 Excel&apos;den yükle
+              </Link>
+
+              <Link
+                className={`nav-link d-flex align-items-center px-3 py-2 ${
+                  activePage === "weekly-entry" ? "active" : ""
+                }`}
+                to="/weekly-entry"
+                onClick={onClose}
+              >
+                <Table
+                  size={16}
+                  className="sb-nav-link-icon me-2 flex-shrink-0"
+                  aria-hidden="true"
+                />
+                Haftalık giriş
               </Link>
             </div>
           </div>
