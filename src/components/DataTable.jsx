@@ -20,38 +20,36 @@ export default function DataTable({
   );
 
   const sortColumn = columns.find((column) => column.key === sort.key);
-  const sortedRows =
-    !sortColumn
-      ? filteredRows
-      : [...filteredRows].sort((left, right) => {
-          const leftValue = sortColumn.sortValue
-            ? sortColumn.sortValue(left[sort.key], left)
-            : left[sort.key];
-          const rightValue = sortColumn.sortValue
-            ? sortColumn.sortValue(right[sort.key], right)
-            : right[sort.key];
+  const sortedRows = !sortColumn
+    ? filteredRows
+    : [...filteredRows].sort((left, right) => {
+        const leftValue = sortColumn.sortValue
+          ? sortColumn.sortValue(left[sort.key], left)
+          : left[sort.key];
+        const rightValue = sortColumn.sortValue
+          ? sortColumn.sortValue(right[sort.key], right)
+          : right[sort.key];
 
-          let result;
-          const leftMissing = leftValue === null || leftValue === undefined;
-          const rightMissing =
-            rightValue === null || rightValue === undefined;
+        let result;
+        const leftMissing = leftValue === null || leftValue === undefined;
+        const rightMissing = rightValue === null || rightValue === undefined;
 
-          if (leftMissing || rightMissing) {
-            result = leftMissing === rightMissing ? 0 : leftMissing ? -1 : 1;
-          } else if (
-            typeof leftValue === "number" &&
-            typeof rightValue === "number"
-          ) {
-            result = leftValue - rightValue;
-          } else {
-            result = String(leftValue).localeCompare(String(rightValue), "tr", {
-              numeric: true,
-              sensitivity: "base",
-            });
-          }
+        if (leftMissing || rightMissing) {
+          result = leftMissing === rightMissing ? 0 : leftMissing ? -1 : 1;
+        } else if (
+          typeof leftValue === "number" &&
+          typeof rightValue === "number"
+        ) {
+          result = leftValue - rightValue;
+        } else {
+          result = String(leftValue).localeCompare(String(rightValue), "tr", {
+            numeric: true,
+            sensitivity: "base",
+          });
+        }
 
-          return sort.direction === "ascending" ? result : -result;
-        });
+        return sort.direction === "ascending" ? result : -result;
+      });
 
   const pageCount = Math.max(1, Math.ceil(sortedRows.length / pageSize));
   const currentPage = Math.min(page, pageCount);
@@ -59,10 +57,7 @@ export default function DataTable({
   const pageRows = sortedRows.slice(startIndex, startIndex + pageSize);
   const firstRecord = sortedRows.length === 0 ? 0 : startIndex + 1;
   const lastRecord = Math.min(startIndex + pageSize, sortedRows.length);
-  const pageStart = Math.max(
-    1,
-    Math.min(currentPage - 2, pageCount - 4),
-  );
+  const pageStart = Math.max(1, Math.min(currentPage - 2, pageCount - 4));
   const pageEnd = Math.min(pageCount, pageStart + 4);
   const visiblePages = Array.from(
     { length: pageEnd - pageStart + 1 },
@@ -125,9 +120,7 @@ export default function DataTable({
                 <th
                   key={column.key}
                   scope="col"
-                  aria-sort={
-                    sort.key === column.key ? sort.direction : "none"
-                  }
+                  aria-sort={sort.key === column.key ? sort.direction : "none"}
                 >
                   <button
                     className="btn btn-link p-0 text-start text-decoration-none text-dark fw-semibold"
