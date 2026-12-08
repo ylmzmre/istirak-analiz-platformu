@@ -1,71 +1,67 @@
 import { Link } from "react-router-dom";
+import { CircleFill, Speedometer2, Upload } from "react-bootstrap-icons";
 
 export default function DashboardSidebar({ activePage, isOpen, onClose }) {
   return (
     <>
       <aside id="layoutSidenav_nav" aria-label="Ana menü">
-        <nav className="sb-sidenav sb-sidenav-dark">
-          <div className="sb-sidenav-menu">
-            <div className="nav">
-              <div className="sb-sidenav-menu-heading">Genel</div>
+        <nav className="sb-sidenav d-flex flex-column h-100 bg-dark text-white-50">
+          <div className="sb-sidenav-menu flex-grow-1 overflow-auto">
+            <div className="nav flex-column">
+              <div className="sb-sidenav-menu-heading px-3 pt-4 pb-2 fw-bold text-uppercase">
+                Genel
+              </div>
               <Link
-                className={`nav-link ${
+                className={`nav-link d-flex align-items-center px-3 py-2 ${
                   activePage === "dashboard" ? "active" : ""
                 }`}
                 to="/dashboard"
+                onClick={onClose}
               >
-                <span className="sb-nav-link-icon" aria-hidden="true">
-                  ◫
-                </span>
+                <Speedometer2
+                  size={16}
+                  className="sb-nav-link-icon me-2 flex-shrink-0"
+                  aria-hidden="true"
+                />
                 Dashboard
               </Link>
-              <div className="sb-sidenav-menu-heading">Analiz</div>
-              <Link className="nav-link" to="/dashboard#analizler">
-                <span className="sb-nav-link-icon" aria-hidden="true">
-                  ▥
-                </span>
-                Portföy Analizi
-              </Link>
-              <Link className="nav-link" to="/dashboard#istirakler">
-                <span className="sb-nav-link-icon" aria-hidden="true">
-                  ▤
-                </span>
-                İştirakler
-              </Link>
-              <div className="sb-sidenav-menu-heading">Tablolar</div>
+
+              <div className="sb-sidenav-menu-heading px-3 pt-4 pb-2 fw-bold text-uppercase">
+                Tablolar
+              </div>
+
               <Link
-                className={`nav-link ${
-                  activePage === "tables" ? "active" : ""
-                }`}
-                to="/tables"
-              >
-                <span className="sb-nav-link-icon" aria-hidden="true">
-                  ▤
-                </span>
-                Veri Tablosu
-              </Link>
-              <Link
-                className={`nav-link ${
+                className={`nav-link d-flex align-items-center px-3 py-2 ${
                   activePage === "excel-upload" ? "active" : ""
                 }`}
                 to="/excel-upload"
+                onClick={onClose}
               >
-                <span className="sb-nav-link-icon" aria-hidden="true">
-                  ⇧
-                </span>
+                <Upload
+                  size={16}
+                  className="sb-nav-link-icon me-2 flex-shrink-0"
+                  aria-hidden="true"
+                />
                 Excel&apos;den yükle
               </Link>
             </div>
           </div>
-          <div className="sb-sidenav-footer">
-            <div className="small">Oturum açık:</div>
-            İştirak Analiz Platformu
+          <div className="sb-sidenav-footer p-3 small">
+            <div className="d-flex align-items-center gap-2 small mb-1">
+              <CircleFill
+                size={8}
+                className="text-success flex-shrink-0"
+                aria-hidden="true"
+              />
+              <span>Oturum açık</span>
+            </div>
+            <div className="text-white">İştirak Analiz Platformu</div>
           </div>
         </nav>
       </aside>
       {isOpen && (
         <button
-          className="sidebar-backdrop"
+          className="sidebar-backdrop border-0 p-0 bg-dark bg-opacity-50"
           type="button"
           aria-label="Menüyü kapat"
           onClick={onClose}

@@ -95,7 +95,9 @@ export default function ExcelUploadPage() {
       <div className="container-fluid px-4 excel-upload-page">
         <header className="excel-upload-heading">
           <h1>Excel&apos;den veri yükle</h1>
-          <p>Dosyayı yükleyin, doğrulama sonucunu inceleyin, yüklemeyi tamamlayın</p>
+          <p>
+            Dosyayı yükleyin, doğrulama sonucunu inceleyin, yüklemeyi tamamlayın
+          </p>
         </header>
 
         <nav className="excel-upload-tabs" aria-label="Veri giriş yöntemleri">
@@ -175,7 +177,6 @@ export default function ExcelUploadPage() {
               <div className="card-body">
                 <div className="excel-validation-heading">
                   <h2>2 · Doğrulama sonucu</h2>
-                  <span className="badge text-bg-light border">Örnek rapor</span>
                 </div>
                 <ul className="excel-validation-list">
                   {validationResults.map((result) => (
@@ -191,10 +192,10 @@ export default function ExcelUploadPage() {
                   ))}
                 </ul>
                 <p className="excel-validation-note">
-                  Aynı döneme elle girilmiş veri varsa kayıt çakışır; kaydetmeden
-                  önce hangisinin geçerli olacağı sorulur. Dosya seçimi şu an
-                  yalnızca arayüz önizlemesidir; sunucuya yükleme ve doğrulama
-                  servisi bağlı değildir.
+                  Aynı döneme elle girilmiş veri varsa kayıt çakışır;
+                  kaydetmeden önce hangisinin geçerli olacağı sorulur. Dosya
+                  seçimi şu an yalnızca arayüz önizlemesidir; sunucuya yükleme
+                  ve doğrulama servisi bağlı değildir.
                 </p>
                 {message && (
                   <div className="alert alert-info py-2" role="status">
