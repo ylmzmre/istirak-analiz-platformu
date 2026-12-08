@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArrowLeft, CheckCircleFill } from "react-bootstrap-icons";
 
 export default function ForgotPasswordPage({ onSwitchToLogin }) {
   const [email, setEmail] = useState("");
@@ -8,6 +9,11 @@ export default function ForgotPasswordPage({ onSwitchToLogin }) {
     e.preventDefault();
     console.log("Şifre sıfırlama isteği:", { email });
     setSubmitted(true);
+  };
+
+  const handleReset = () => {
+    setSubmitted(false);
+    setEmail("");
   };
 
   return (
@@ -26,8 +32,24 @@ export default function ForgotPasswordPage({ onSwitchToLogin }) {
 
           {submitted ? (
             <div className="alert alert-success small" role="alert">
-              <strong>{email}</strong> adresine şifre sıfırlama bağlantısı
-              gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin.
+              <div className="d-flex align-items-start gap-2 mb-2">
+                <CheckCircleFill
+                  size={16}
+                  className="text-success mt-1 flex-shrink-0"
+                  aria-hidden="true"
+                />
+                <div>
+                  <strong>{email}</strong> adresine şifre sıfırlama bağlantısı
+                  gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin.
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-link btn-sm p-0 text-decoration-none fw-semibold"
+                onClick={handleReset}
+              >
+                Farklı bir e-posta ile dene
+              </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit}>
@@ -56,10 +78,11 @@ export default function ForgotPasswordPage({ onSwitchToLogin }) {
           <div className="text-center mt-4">
             <button
               type="button"
-              className="btn btn-link btn-sm p-0 text-decoration-none fw-semibold"
+              className="btn btn-link btn-sm p-0 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1"
               onClick={onSwitchToLogin}
             >
-              Giriş Ekranına Dön
+              <ArrowLeft size={14} aria-hidden="true" />
+              <span>Giriş Ekranına Dön</span>
             </button>
           </div>
         </div>

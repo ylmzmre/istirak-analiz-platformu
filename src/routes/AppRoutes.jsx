@@ -9,6 +9,10 @@ import ExcelUploadPage from "../pages/ExcelUploadPage";
 export default function AppRoutes() {
   const navigate = useNavigate();
 
+  const handleLoginSuccess = () => {
+    navigate("/dashboard", { replace: true });
+  };
+
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
@@ -20,6 +24,7 @@ export default function AppRoutes() {
           <LoginPage
             onSwitchToRegister={() => navigate("/register")}
             onSwitchToForgot={() => navigate("/forgot-password")}
+            onLoginSuccess={handleLoginSuccess}
           />
         }
       />

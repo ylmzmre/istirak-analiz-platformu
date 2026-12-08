@@ -1,12 +1,15 @@
 import { useState } from "react";
+import { Eye, EyeSlash } from "react-bootstrap-icons";
 
-export default function RegisterPage({ onSwitchToLogin }) {
+export default function RegisterPage({ onSwitchToLogin, onRegisterSuccess }) {
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
     password: "",
     confirmPassword: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
 
   const handleChange = (e) => {
@@ -22,6 +25,7 @@ export default function RegisterPage({ onSwitchToLogin }) {
       return;
     }
     console.log("Register verileri:", formData);
+    onRegisterSuccess?.(formData);
   };
 
   return (
@@ -81,33 +85,63 @@ export default function RegisterPage({ onSwitchToLogin }) {
               <label htmlFor="registerPassword" className="form-label">
                 Şifre
               </label>
-              <input
-                type="password"
-                className="form-control"
-                id="registerPassword"
-                name="password"
-                placeholder="En az 6 karakter"
-                value={formData.password}
-                onChange={handleChange}
-                minLength={6}
-                required
-              />
+              <div className="input-group">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  className="form-control"
+                  id="registerPassword"
+                  name="password"
+                  placeholder="En az 6 karakter"
+                  value={formData.password}
+                  onChange={handleChange}
+                  minLength={6}
+                  required
+                />
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary d-inline-flex align-items-center"
+                  aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                >
+                  {showPassword ? (
+                    <EyeSlash size={16} aria-hidden="true" />
+                  ) : (
+                    <Eye size={16} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
 
             <div className="mb-4">
               <label htmlFor="confirmPassword" className="form-label">
                 Şifre Tekrar
               </label>
-              <input
-                type="password"
-                className="form-control"
-                id="confirmPassword"
-                name="confirmPassword"
-                placeholder="Şifrenizi tekrar girin"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                required
-              />
+              <div className="input-group">
+                <input
+                  type={showConfirmPassword ? "text" : "password"}
+                  className="form-control"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  placeholder="Şifrenizi tekrar girin"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  required
+                />
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary d-inline-flex align-items-center"
+                  aria-label={
+                    showConfirmPassword ? "Şifreyi gizle" : "Şifreyi göster"
+                  }
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                >
+                  {showConfirmPassword ? (
+                    <EyeSlash size={16} aria-hidden="true" />
+                  ) : (
+                    <Eye size={16} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
 
             <button type="submit" className="btn btn-primary w-100 py-2">

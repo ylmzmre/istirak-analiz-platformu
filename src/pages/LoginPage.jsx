@@ -1,11 +1,18 @@
 import { useState } from "react";
+import { Eye, EyeSlash } from "react-bootstrap-icons";
 
-export default function LoginPage({ onSwitchToRegister, onSwitchToForgot }) {
+export default function LoginPage({
+  onSwitchToRegister,
+  onSwitchToForgot,
+  onLoginSuccess,
+}) {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
     rememberMe: false,
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -13,11 +20,13 @@ export default function LoginPage({ onSwitchToRegister, onSwitchToForgot }) {
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
+    if (error) setError("");
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     console.log("Login verileri:", formData);
+    onLoginSuccess?.(formData);
   };
 
   return (
@@ -33,6 +42,12 @@ export default function LoginPage({ onSwitchToRegister, onSwitchToForgot }) {
               Hesabınıza erişmek için bilgilerinizi girin
             </p>
           </div>
+
+          {error && (
+            <div className="alert alert-danger py-2 small" role="alert">
+              {error}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit}>
             <div className="mb-3">
@@ -55,16 +70,30 @@ export default function LoginPage({ onSwitchToRegister, onSwitchToForgot }) {
               <label htmlFor="loginPassword" className="form-label">
                 Şifre
               </label>
-              <input
-                type="password"
-                className="form-control"
-                id="loginPassword"
-                name="password"
-                placeholder="••••••••"
-                value={formData.password}
-                onChange={handleChange}
-                required
-              />
+              <div className="input-group">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  className="form-control"
+                  id="loginPassword"
+                  name="password"
+                  placeholder="••••••••"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                />
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary d-inline-flex align-items-center"
+                  aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                >
+                  {showPassword ? (
+                    <EyeSlash size={16} aria-hidden="true" />
+                  ) : (
+                    <Eye size={16} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
 
             <div className="d-flex justify-content-between align-items-center mb-4">
