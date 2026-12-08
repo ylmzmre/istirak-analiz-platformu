@@ -1,5 +1,10 @@
 import { Link } from "react-router-dom";
-import { CircleFill, Speedometer2, Upload } from "react-bootstrap-icons";
+import {
+  CalendarCheck,
+  CircleFill,
+  Speedometer2,
+  Upload,
+} from "react-bootstrap-icons";
 
 export default function DashboardSidebar({ activePage, isOpen, onClose }) {
   return (
@@ -29,6 +34,21 @@ export default function DashboardSidebar({ activePage, isOpen, onClose }) {
               <div className="sb-sidenav-menu-heading px-3 pt-4 pb-2 fw-bold text-uppercase">
                 Tablolar
               </div>
+
+              <Link
+                className={`nav-link d-flex align-items-center px-3 py-2 ${
+                  activePage === "upload-calendar" ? "active" : ""
+                }`}
+                to="/upload-calendar"
+                onClick={onClose}
+              >
+                <CalendarCheck
+                  size={16}
+                  className="sb-nav-link-icon me-2 flex-shrink-0"
+                  aria-hidden="true"
+                />
+                Yükleme takvimi
+              </Link>
 
               <Link
                 className={`nav-link d-flex align-items-center px-3 py-2 ${

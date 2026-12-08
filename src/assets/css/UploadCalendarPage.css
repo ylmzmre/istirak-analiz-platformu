@@ -1,0 +1,52 @@
+.upload-calendar-page {
+  color: #172033;
+}
+
+.calendar-month-card {
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.calendar-month-card:hover {
+  border-color: #98a2b3 !important;
+}
+
+.calendar-week-box {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+}
+
+.calendar-week-box.week-filled {
+  background-color: #097953;
+}
+
+.calendar-week-box.week-warning {
+  background-color: #b55309;
+}
+
+.calendar-week-box.week-empty {
+  background-color: #ffffff;
+  border: 1.5px solid #667085;
+}
+
+.calendar-week-box.week-locked {
+  background-color: #e4e7ec;
+}
+
+.calendar-pill-success {
+  background-color: #097953;
+  color: #ffffff;
+}
+
+.calendar-pill-warning {
+  background-color: #b55309;
+  color: #ffffff;
+}
+
+.calendar-pill-muted {
+  background-color: #475467;
+  color: #ffffff;
+}

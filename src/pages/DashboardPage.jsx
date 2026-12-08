@@ -1,10 +1,64 @@
-import { useState } from "react";
-import { BarChart, ChevronRight, GraphUp, Table } from "react-bootstrap-icons";
+import { useMemo, useState } from "react";
+import {
+  ArrowDownUp,
+  BarChart,
+  ChevronRight,
+  GraphUp,
+  Table,
+} from "react-bootstrap-icons";
 import DashboardLayout from "../components/DashboardLayout";
+import { holdingsData, statusBadgeVariants } from "../data/holdingsData";
 import "../assets/css/DashboardPage.css";
 
 export default function DashboardPage() {
   const [search, setSearch] = useState("");
+  const [selectedSector, setSelectedSector] = useState("Tümü");
+  const [selectedStatus, setSelectedStatus] = useState("Tümü");
+  const [sortConfig, setSortConfig] = useState({
+    key: "portfolioValue",
+    direction: "desc",
+  });
+
+  const sectors = useMemo(
+    () => ["Tümü", ...new Set(holdingsData.map((item) => item.sector))],
+    [],
+  );
+
+  const statuses = ["Tümü", "Stabil", "Büyüme", "İzleme", "Risk İncelemesi"];
+
+  const filteredHoldings = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase("tr-TR");
+
+    return holdingsData
+      .filter((item) => {
+        const matchesSearch =
+          !query ||
+          item.name.toLocaleLowerCase("tr-TR").includes(query) ||
+          item.sector.toLocaleLowerCase("tr-TR").includes(query);
+        const matchesSector =
+          selectedSector === "Tümü" || item.sector === selectedSector;
+        const matchesStatus =
+          selectedStatus === "Tümü" || item.status === selectedStatus;
+
+        return matchesSearch && matchesSector && matchesStatus;
+      })
+      .sort((a, b) => {
+        const { key, direction } = sortConfig;
+        const factor = direction === "asc" ? 1 : -1;
+
+        if (typeof a[key] === "string") {
+          return a[key].localeCompare(b[key], "tr-TR") * factor;
+        }
+        return (a[key] - b[key]) * factor;
+      });
+  }, [search, selectedSector, selectedStatus, sortConfig]);
+
+  const handleSort = (key) => {
+    setSortConfig((prev) => ({
+      key,
+      direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc",
+    }));
+  };
 
   return (
     <DashboardLayout
@@ -85,6 +139,7 @@ export default function DashboardPage() {
               <a
                 className="card-footer d-flex align-items-center justify-content-between text-white text-decoration-none"
                 href="#istirakler"
+                onClick={() => setSelectedStatus("Risk İncelemesi")}
               >
                 <span>İncelemeleri Görüntüle</span>
                 <ChevronRight size={16} aria-hidden="true" />
@@ -200,25 +255,162 @@ export default function DashboardPage() {
         </div>
 
         <section className="card mb-4" id="istirakler">
-          <div className="card-header d-flex justify-content-between align-items-center">
-            <span className="d-inline-flex align-items-center gap-2">
+          <div className="card-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <span className="d-inline-flex align-items-center gap-2 fw-semibold">
               <Table
                 size={16}
                 className="text-secondary flex-shrink-0"
                 aria-hidden="true"
               />
               <span>İştirak Listesi</span>
-            </span>
-            {search && (
-              <span className="small text-muted">
-                Arama: <strong>{search}</strong>
+              <span className="badge text-bg-secondary rounded-pill">
+                {filteredHoldings.length}
               </span>
-            )}
+            </span>
+
+            <div className="d-flex flex-wrap align-items-center gap-2">
+              <select
+                className="form-select form-select-sm w-auto"
+                aria-label="Sektöre göre filtrele"
+                value={selectedSector}
+                onChange={(e) => setSelectedSector(e.target.value)}
+              >
+                {sectors.map((sector) => (
+                  <option key={sector} value={sector}>
+                    {sector === "Tümü" ? "Tüm Sektörler" : sector}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                className="form-select form-select-sm w-auto"
+                aria-label="Duruma göre filtrele"
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value)}
+              >
+                {statuses.map((status) => (
+                  <option key={status} value={status}>
+                    {status === "Tümü" ? "Tüm Durumlar" : status}
+                  </option>
+                ))}
+              </select>
+
+              {(search ||
+                selectedSector !== "Tümü" ||
+                selectedStatus !== "Tümü") && (
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary btn-sm"
+                  onClick={() => {
+                    setSearch("");
+                    setSelectedSector("Tümü");
+                    setSelectedStatus("Tümü");
+                  }}
+                >
+                  Temizle
+                </button>
+              )}
+            </div>
           </div>
-          <div className="card-body">
-            <p className="text-muted small mb-0">
-              İştirak tablosu bu alana eklenecek.
-            </p>
+
+          <div className="card-body p-0">
+            <div className="table-responsive">
+              <table className="table table-hover align-middle mb-0 small">
+                <thead className="table-light">
+                  <tr>
+                    <th scope="col" className="ps-3">
+                      <button
+                        type="button"
+                        className="btn btn-link btn-sm p-0 text-dark text-decoration-none fw-bold d-inline-flex align-items-center gap-1"
+                        onClick={() => handleSort("name")}
+                      >
+                        <span>İştirak Adı</span>
+                        <ArrowDownUp size={12} aria-hidden="true" />
+                      </button>
+                    </th>
+                    <th scope="col">Sektör</th>
+                    <th scope="col" className="text-end">
+                      <button
+                        type="button"
+                        className="btn btn-link btn-sm p-0 text-dark text-decoration-none fw-bold d-inline-flex align-items-center gap-1"
+                        onClick={() => handleSort("shareRatio")}
+                      >
+                        <span>Pay Oranı</span>
+                        <ArrowDownUp size={12} aria-hidden="true" />
+                      </button>
+                    </th>
+                    <th scope="col" className="text-end">
+                      <button
+                        type="button"
+                        className="btn btn-link btn-sm p-0 text-dark text-decoration-none fw-bold d-inline-flex align-items-center gap-1"
+                        onClick={() => handleSort("portfolioValue")}
+                      >
+                        <span>Portföy Değeri</span>
+                        <ArrowDownUp size={12} aria-hidden="true" />
+                      </button>
+                    </th>
+                    <th scope="col" className="text-end">
+                      <button
+                        type="button"
+                        className="btn btn-link btn-sm p-0 text-dark text-decoration-none fw-bold d-inline-flex align-items-center gap-1"
+                        onClick={() => handleSort("ebitdaMargin")}
+                      >
+                        <span>FAVÖK Marjı</span>
+                        <ArrowDownUp size={12} aria-hidden="true" />
+                      </button>
+                    </th>
+                    <th scope="col">Durum</th>
+                    <th scope="col" className="text-end pe-3">
+                      Son Veri
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredHoldings.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="text-center text-muted py-4">
+                        Filtre kriterlerine uygun iştirak bulunamadı.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredHoldings.map((item) => (
+                      <tr key={item.id}>
+                        <td className="ps-3 fw-semibold text-dark">
+                          {item.name}
+                        </td>
+                        <td>
+                          <span className="badge text-bg-light border">
+                            {item.sector}
+                          </span>
+                        </td>
+                        <td className="text-end">
+                          %{item.shareRatio.toFixed(1).replace(".", ",")}
+                        </td>
+                        <td className="text-end fw-semibold">
+                          ₺{item.portfolioValue.toFixed(1).replace(".", ",")} Mn
+                        </td>
+                        <td className="text-end">
+                          %{item.ebitdaMargin.toFixed(1).replace(".", ",")}
+                        </td>
+                        <td>
+                          <span
+                            className={`badge rounded-pill ${
+                              statusBadgeVariants[item.status] ||
+                              "text-bg-secondary"
+                            }`}
+                          >
+                            {item.status}
+                          </span>
+                        </td>
+                        <td className="text-end pe-3 text-muted">
+                          {item.lastUpdate}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
       </div>
