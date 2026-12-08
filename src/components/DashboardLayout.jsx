@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import DashboardSidebar from "./DashboardSidebar";
 import "../assets/css/DashboardPage.css";
 
 export default function DashboardLayout({
@@ -27,23 +28,25 @@ export default function DashboardLayout({
         >
           <span aria-hidden="true">☰</span>
         </button>
-        <form
-          className="dashboard-search d-none d-md-flex ms-auto me-3"
-          role="search"
-          onSubmit={(event) => event.preventDefault()}
-        >
-          <input
-            className="form-control"
-            type="search"
-            placeholder="İştirak ara..."
-            aria-label="İştirak ara"
-            value={searchValue}
-            onChange={(event) => onSearchChange(event.target.value)}
-          />
-          <button className="btn btn-primary" type="submit" aria-label="Ara">
-            <span aria-hidden="true">⌕</span>
-          </button>
-        </form>
+        {onSearchChange && (
+          <form
+            className="dashboard-search d-none d-md-flex ms-auto me-3"
+            role="search"
+            onSubmit={(event) => event.preventDefault()}
+          >
+            <input
+              className="form-control"
+              type="search"
+              placeholder="İştirak ara..."
+              aria-label="İştirak ara"
+              value={searchValue}
+              onChange={(event) => onSearchChange(event.target.value)}
+            />
+            <button className="btn btn-primary" type="submit" aria-label="Ara">
+              <span aria-hidden="true">⌕</span>
+            </button>
+          </form>
+        )}
         <div className="dropdown">
           <button
             className="btn btn-link text-white text-decoration-none dropdown-toggle"
@@ -64,58 +67,14 @@ export default function DashboardLayout({
       </nav>
 
       <div id="layoutSidenav">
-        <aside id="layoutSidenav_nav" aria-label="Ana menü">
-          <nav className="sb-sidenav sb-sidenav-dark">
-            <div className="sb-sidenav-menu">
-              <div className="nav">
-                <div className="sb-sidenav-menu-heading">Genel</div>
-                <Link
-                  className={`nav-link ${
-                    activePage === "dashboard" ? "active" : ""
-                  }`}
-                  to="/dashboard"
-                >
-                  <span className="sb-nav-link-icon" aria-hidden="true">
-                    ◫
-                  </span>
-                  Dashboard
-                </Link>
-                <div className="sb-sidenav-menu-heading">Analiz</div>
-                <Link className="nav-link" to="/dashboard#analizler">
-                  <span className="sb-nav-link-icon" aria-hidden="true">
-                    ▥
-                  </span>
-                  Portföy Analizi
-                </Link>
-                <Link className="nav-link" to="/dashboard#istirakler">
-                  <span className="sb-nav-link-icon" aria-hidden="true">
-                    ▤
-                  </span>
-                  İştirakler
-                </Link>
-                <div className="sb-sidenav-menu-heading">Tablolar</div>
-                <Link
-                  className={`nav-link ${
-                    activePage === "tables" ? "active" : ""
-                  }`}
-                  to="/tables"
-                >
-                  <span className="sb-nav-link-icon" aria-hidden="true">
-                    ▤
-                  </span>
-                  Veri Tablosu
-                </Link>
-              </div>
-            </div>
-            <div className="sb-sidenav-footer">
-              <div className="small">Oturum açık:</div>
-              İştirak Analiz Platformu
-            </div>
-          </nav>
-        </aside>
+        <DashboardSidebar
+          activePage={activePage}
+          isOpen={sidebarToggled}
+          onClose={() => setSidebarToggled(false)}
+        />
 
         <div id="layoutSidenav_content">
-          <main id={activePage === "tables" ? "tables" : "dashboard"}>
+          <main id={activePage}>
             {children}
           </main>
           <footer className="dashboard-footer py-4 bg-light mt-auto">
@@ -128,14 +87,6 @@ export default function DashboardLayout({
           </footer>
         </div>
       </div>
-      {sidebarToggled && (
-        <button
-          className="sidebar-backdrop"
-          type="button"
-          aria-label="Menüyü kapat"
-          onClick={() => setSidebarToggled(false)}
-        />
-      )}
     </div>
   );
 }

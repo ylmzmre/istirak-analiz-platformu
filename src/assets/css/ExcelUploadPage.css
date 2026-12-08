@@ -1,0 +1,179 @@
+.excel-upload-page {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+  color: #172033;
+}
+
+.excel-upload-heading h1 {
+  margin-bottom: 0.35rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.excel-upload-heading p {
+  margin-bottom: 1.15rem;
+  color: #667085;
+  font-size: 0.875rem;
+}
+
+.excel-upload-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.excel-upload-tabs .btn {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.excel-upload-tabs .btn:disabled {
+  color: #172033;
+  opacity: 1;
+}
+
+.excel-upload-card {
+  height: 100%;
+  border: 1px solid #e3e7ed;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+}
+
+.excel-upload-card .card-body {
+  padding: 1.25rem;
+}
+
+.excel-upload-card h2 {
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.excel-file-dropzone {
+  display: flex;
+  min-height: 145px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+  padding: 1rem;
+  border: 2px dashed #a9b2c1;
+  border-radius: 0.6rem;
+  text-align: center;
+}
+
+.excel-file-dropzone strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+
+.excel-file-dropzone p {
+  margin: 0.65rem 0 0.75rem;
+  color: #667085;
+  font-size: 0.75rem;
+}
+
+.excel-file-actions,
+.excel-completion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.excel-file-actions .btn,
+.excel-completion-actions .btn {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.excel-page-mappings {
+  display: flex;
+  flex-direction: column;
+}
+
+.excel-page-mapping {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.8rem;
+}
+
+.excel-page-mapping:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.excel-page-mapping strong {
+  text-align: right;
+}
+
+.excel-validation-card .card-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.excel-validation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.excel-validation-heading h2 {
+  margin-bottom: 0.5rem;
+}
+
+.excel-validation-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.excel-validation-item {
+  display: flex;
+  gap: 0.45rem;
+  padding: 0.57rem 0;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.8rem;
+}
+
+.excel-validation-item span {
+  flex: 0 0 0.75rem;
+  font-weight: 700;
+}
+
+.excel-validation-item.valid span {
+  color: #344054;
+}
+
+.excel-validation-item.warning span {
+  color: #667085;
+}
+
+.excel-validation-note {
+  margin: 0.8rem 0;
+  color: #667085;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 575.98px) {
+  .excel-upload-card .card-body {
+    padding: 1rem;
+  }
+
+  .excel-page-mapping {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .excel-page-mapping strong {
+    text-align: left;
+  }
+}

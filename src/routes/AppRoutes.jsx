@@ -5,6 +5,7 @@ import ForgotPasswordPage from "../pages/ForgotPasswordPage";
 import DashboardPage from "../pages/DashboardPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import TablesPage from "../pages/TablesPage";
+import ExcelUploadPage from "../pages/ExcelUploadPage";
 
 export default function AppRoutes() {
   const navigate = useNavigate();
@@ -14,6 +15,7 @@ export default function AppRoutes() {
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/dashboard" element={<DashboardPage />} />
       <Route path="/tables" element={<TablesPage />} />
+      <Route path="/excel-upload" element={<ExcelUploadPage />} />
       <Route
         path="/login"
         element={
