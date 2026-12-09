@@ -170,21 +170,21 @@ function WeeklyEntryContent({ preset }) {
       >
         <Link
           to="/excel-upload"
-          className="btn btn-outline-secondary bg-white text-dark btn-sm fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2"
+          className="btn btn-outline-secondary bg-white text-dark btn-sm fw-semibold d-inline-flex align-items-center gap-2"
         >
-          <FileEarmarkExcel size={15} aria-hidden="true" />
+          <FileEarmarkExcel size={13} aria-hidden="true" />
           <span>Excel&apos;den yükle</span>
         </Link>
-        <a
-          href="#haftalik-tablo"
-          className="btn btn-primary btn-sm fw-semibold px-3 py-2"
+        <button
+          className="btn btn-primary btn-sm fw-semibold"
+          type="button"
           aria-current="page"
         >
           Haftalık tablo
-        </a>
+        </button>
         <a
           href="#tek-kayit-ekle"
-          className="btn btn-outline-secondary bg-white text-dark btn-sm fw-semibold px-3 py-2"
+          className="btn btn-outline-secondary bg-white text-dark btn-sm fw-semibold"
         >
           Tek kayıt formu
         </a>

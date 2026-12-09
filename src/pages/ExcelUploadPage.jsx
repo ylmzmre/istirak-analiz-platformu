@@ -9,7 +9,6 @@ import {
   Download,
   ExclamationTriangleFill,
   FileEarmarkExcel,
-  FileEarmarkSpreadsheet,
 } from "react-bootstrap-icons";
 import DashboardLayout from "../components/DashboardLayout";
 import {
@@ -99,11 +98,12 @@ export default function ExcelUploadPage() {
           aria-label="Veri giriş yöntemleri"
         >
           <button
-            className="btn btn-primary btn-sm fw-semibold"
+            className="btn btn-primary btn-sm fw-semibold d-inline-flex align-items-center gap-2"
             type="button"
             aria-current="page"
           >
-            Excel&apos;den yükle
+            <FileEarmarkExcel size={13} aria-hidden="true" />
+            <span>Excel&apos;den yükle</span>
           </button>
           <Link
             to="/weekly-entry"
@@ -124,7 +124,7 @@ export default function ExcelUploadPage() {
             <section className="card border-0 shadow-sm rounded-3 mb-4">
               <div className="card-body p-3 p-sm-4">
                 <h2 className="h6 fw-bold mb-3 d-flex align-items-center gap-2">
-                  <FileEarmarkSpreadsheet
+                  <FileEarmarkExcel
                     size={16}
                     className="text-primary flex-shrink-0"
                     aria-hidden="true"
