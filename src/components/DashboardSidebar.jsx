@@ -5,9 +5,32 @@ import {
   Speedometer2,
   Upload,
   Table,
+  FolderCheck,
 } from "react-bootstrap-icons";
 
+function getIsAdmin() {
+  try {
+    const rawUser = localStorage.getItem("user");
+    if (rawUser) {
+      const parsed = JSON.parse(rawUser);
+      if (parsed?.role) {
+        return String(parsed.role).toLowerCase() === "admin";
+      }
+      if (typeof parsed?.isAdmin === "boolean") {
+        return parsed.isAdmin;
+      }
+    }
+
+    const directRole = localStorage.getItem("role");
+    return directRole ? directRole.toLowerCase() === "admin" : false;
+  } catch {
+    return false;
+  }
+}
+
 export default function DashboardSidebar({ activePage, isOpen, onClose }) {
+  const isAdmin = getIsAdmin();
+
   return (
     <>
       <aside id="layoutSidenav_nav" aria-label="Ana menü">
@@ -33,7 +56,7 @@ export default function DashboardSidebar({ activePage, isOpen, onClose }) {
               </Link>
 
               <div className="sb-sidenav-menu-heading px-3 pt-4 pb-2 fw-bold text-uppercase">
-                Tablolar
+                Veri Yükleme
               </div>
 
               <Link
@@ -80,6 +103,23 @@ export default function DashboardSidebar({ activePage, isOpen, onClose }) {
                 />
                 Haftalık giriş
               </Link>
+
+              {isAdmin && (
+                <Link
+                  className={`nav-link d-flex align-items-center px-3 py-2 ${
+                    activePage === "uploaded-documents" ? "active" : ""
+                  }`}
+                  to="/uploaded-documents"
+                  onClick={onClose}
+                >
+                  <FolderCheck
+                    size={16}
+                    className="sb-nav-link-icon me-2 flex-shrink-0"
+                    aria-hidden="true"
+                  />
+                  Yüklenen belgeler
+                </Link>
+              )}
             </div>
           </div>
           <div className="sb-sidenav-footer p-3 small">

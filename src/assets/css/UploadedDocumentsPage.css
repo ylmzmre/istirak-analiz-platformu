@@ -1,0 +1,22 @@
+.uploaded-docs-page {
+  color: #172033;
+}
+
+.doc-row-selected > td {
+  background-color: #f4f8ff !important;
+}
+
+.doc-badge-uploaded {
+  background-color: #097953;
+  color: #ffffff;
+}
+
+.doc-badge-warning {
+  background-color: #b55309;
+  color: #ffffff;
+}
+
+.doc-badge-waiting {
+  background-color: #475467;
+  color: #ffffff;
+}
