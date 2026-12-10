@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import {
+  BarChartLine,
   CalendarCheck,
   CircleFill,
   Speedometer2,
@@ -120,6 +121,21 @@ export default function DashboardSidebar({ activePage, isOpen, onClose }) {
                   Yüklenen belgeler
                 </Link>
               )}
+
+              <Link
+                className={`nav-link d-flex align-items-center px-3 py-2 ${
+                  activePage === "company-comparison" ? "active" : ""
+                }`}
+                to="/company-comparison"
+                onClick={onClose}
+              >
+                <BarChartLine
+                  size={16}
+                  className="sb-nav-link-icon me-2 flex-shrink-0"
+                  aria-hidden="true"
+                />
+                Firma karşılaştırma
+              </Link>
             </div>
           </div>
           <div className="sb-sidenav-footer p-3 small">
