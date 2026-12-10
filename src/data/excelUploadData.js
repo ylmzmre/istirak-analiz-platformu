@@ -1,39 +1,62 @@
-export const validationResults = [
+export const ACCEPTED_EXCEL_EXTENSIONS = [".xlsx", ".xls"];
+
+export const excelCompanyOptions = [
+  "İSBAK AŞ",
+  "Metro İstanbul",
+  "İGDAŞ",
+  "İSPARK",
+  "Ağaç AŞ",
+  "Medya AŞ",
+  "İSTON",
+];
+
+export const excelPeriodOptions = [
+  "2026-12 (Aralık)",
+  "2026-11 (Kasım)",
+  "2026-10 (Ekim)",
+  "2026 Yılı Geneli",
+  "2019–2026 Dönemi",
+];
+
+export const defaultCompanySelection = excelCompanyOptions[0];
+export const defaultPeriodSelection = excelPeriodOptions[0];
+
+export const excelTemplateColumns = [
   {
-    type: "valid",
-    text: "Toplam = Anlık + Birime iletilen (14.696 = 8.409 + 6.287)",
+    name: "Hafta",
+    description: "Hafta bilgisi veya tarih aralığı (örn. 2026 · 50. Hafta)",
+    required: true,
   },
-  { type: "valid", text: "Birime iletilen = 4 türün toplamı (6.287)" },
   {
-    type: "valid",
-    text: "Diğer kanallar (CİMER vb.) toplama dahil değil",
-  },
-  { type: "warning", text: "2026: 45–48. haftalar boş" },
-  {
-    type: "warning",
-    text: "Konu toplamı 5.577, şikayet 5.829; 2026 hiyerarşisi eksik",
+    name: "Gelen başvuru",
+    description: "İlgili haftada sisteme düşen toplam başvuru adedi",
+    required: true,
   },
   {
-    type: "warning",
-    text: "Aksiyon sayfasında #NAME? formül hataları var",
+    name: "Anında çözülen",
+    description: "İlk temas veya anında yanıtlanan başvuru sayısı",
+    required: true,
   },
   {
-    type: "warning",
-    text: "Vatandaşa yansıyan süre 0; kurum içi süre kullanıldı",
+    name: "Ort. süre (gün)",
+    description: "Kurum içi ortalama çözüm süresi (gün cinsinden)",
+    required: false,
+  },
+  {
+    name: "Şikayet",
+    description: "İlgili döneme ait şikayet kaydı adedi",
+    required: false,
   },
 ];
 
-export const pageMappings = [
-  ["Ham Veri Girişi + 2026 Haftalık", "Genel bakış, Firma detayı"],
-  ["Yıllık Dağılım ve Şikayet Oranı", "Firma detayı"],
-  ["Öne Çıkan Başvurular ve Aksiyon", "Konu analizi, Aksiyon takibi"],
-  ["Yıllık Çözüm Süresi", "Süre analizi"],
+export const excelUploadGuidelines = [
+  "Yalnızca .xlsx veya .xls uzantılı şablon dosyaları kabul edilir.",
+  "Sayısal alanlarda metin veya özel karakter yerine düz sayı kullanın.",
+  "Eksik haftalar boş bırakılabilir; yükleme sonrası önizlemede görünür.",
 ];
 
-export const templateHeaders = [
-  "İştirak Adı",
-  "Sektör",
-  "Pay Oranı",
-  "Portföy Değeri",
-  "Durum",
+export const excelChecklistItems = [
+  "İştirak / Firma seçiminin doğru olduğunu kontrol edin",
+  "Dönem bilgisinin yüklenen dosya ile eşleştiğini doğrulayın",
+  "Formül hatası (#NAME?, #VALUE?, #REF!) içermeyen sayfaları yükleyin",
 ];

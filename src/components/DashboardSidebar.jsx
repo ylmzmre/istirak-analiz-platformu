@@ -56,7 +56,7 @@ export default function DashboardSidebar({ activePage, isOpen, onClose }) {
               </Link>
 
               <div className="sb-sidenav-menu-heading px-3 pt-4 pb-2 fw-bold text-uppercase">
-                Veri Yükleme
+                Tablolar
               </div>
 
               <Link

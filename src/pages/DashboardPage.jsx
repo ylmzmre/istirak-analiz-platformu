@@ -1,418 +1,556 @@
 import { useMemo, useState } from "react";
-import {
-  ArrowDownUp,
-  BarChart,
-  ChevronRight,
-  GraphUp,
-  Table,
-} from "react-bootstrap-icons";
+import { Link } from "react-router-dom";
+import { FolderCheck } from "react-bootstrap-icons";
 import DashboardLayout from "../components/DashboardLayout";
-import { holdingsData, statusBadgeVariants } from "../data/holdingsData";
-import "../assets/css/DashboardPage.css";
+
+function getIsAdmin() {
+  try {
+    const rawUser = localStorage.getItem("user");
+    if (rawUser) {
+      const parsed = JSON.parse(rawUser);
+      if (parsed?.role) {
+        return String(parsed.role).toLowerCase() === "admin";
+      }
+      if (typeof parsed?.isAdmin === "boolean") {
+        return parsed.isAdmin;
+      }
+    }
+
+    const directRole = localStorage.getItem("role");
+    return directRole ? directRole.toLowerCase() === "admin" : false;
+  } catch {
+    return false;
+  }
+}
+
+const PERIOD_DATA = {
+  "2019-2026": {
+    subtext: "31 firmanın 2019–2026 toplam performansı",
+    sourceNote: "Kaynak: 28 firmanın yüklediği belgeler",
+    sentCompanies: "28 / 31",
+    sentCompaniesSubtext: "2019–2026",
+    totalApplications: "212.400",
+    totalApplicationsSubtext: "31 firma toplamı",
+    instantResolutionRate: "%54,1",
+    instantResolutionSubtext: "dönem geneli",
+    complaintsPer100: "41,8",
+    complaintsPer100Subtext: "firma ortalaması",
+    avgInternalDuration: "16,2 gün",
+    avgInternalDurationSubtext: "medyan 8,0",
+    statusCounts: {
+      uploaded: 24,
+      warning: 4,
+      waiting: 3,
+    },
+    yearlyChart: [
+      { year: "2019", resolved: 6400, forwarded: 12000 },
+      { year: "2020", resolved: 5800, forwarded: 9400 },
+      { year: "2021", resolved: 6900, forwarded: 10000 },
+      { year: "2022", resolved: 8200, forwarded: 11600 },
+      { year: "2023", resolved: 28400, forwarded: 12800 },
+      { year: "2024", resolved: 44100, forwarded: 19400 },
+      { year: "2025", resolved: 21700, forwarded: 17200 },
+      { year: "2026", resolved: 11300, forwarded: 10800 },
+    ],
+  },
+  "2023-2026": {
+    subtext: "31 firmanın 2023–2026 yakın dönem performansı",
+    sourceNote: "Kaynak: 28 firmanın 2023–2026 yüklediği belgeler",
+    sentCompanies: "28 / 31",
+    sentCompaniesSubtext: "2023–2026",
+    totalApplications: "165.700",
+    totalApplicationsSubtext: "son 4 yıl toplamı",
+    instantResolutionRate: "%63,7",
+    instantResolutionSubtext: "2023–2026 ortalaması",
+    complaintsPer100: "36,4",
+    complaintsPer100Subtext: "firma ortalaması",
+    avgInternalDuration: "13,8 gün",
+    avgInternalDurationSubtext: "medyan 7,2",
+    statusCounts: {
+      uploaded: 24,
+      warning: 4,
+      waiting: 3,
+    },
+    yearlyChart: [
+      { year: "2023", resolved: 28400, forwarded: 12800 },
+      { year: "2024", resolved: 44100, forwarded: 19400 },
+      { year: "2025", resolved: 21700, forwarded: 17200 },
+      { year: "2026", resolved: 11300, forwarded: 10800 },
+    ],
+  },
+};
+
+function formatNumberTr(value) {
+  return new Intl.NumberFormat("tr-TR").format(value);
+}
 
 export default function DashboardPage() {
-  const [search, setSearch] = useState("");
-  const [selectedSector, setSelectedSector] = useState("Tümü");
-  const [selectedStatus, setSelectedStatus] = useState("Tümü");
-  const [sortConfig, setSortConfig] = useState({
-    key: "portfolioValue",
-    direction: "desc",
-  });
+  const [selectedPeriod, setSelectedPeriod] = useState("2019-2026");
+  const [seriesFilter, setSeriesFilter] = useState("all"); // "all" | "resolved" | "forwarded"
+  const [viewMode, setViewMode] = useState("count"); // "count" | "share"
+  const [yearRange, setYearRange] = useState("all"); // "all" | "2023-2026" | "last3"
+  const [selectedYear, setSelectedYear] = useState("2024");
 
-  const sectors = useMemo(
-    () => ["Tümü", ...new Set(holdingsData.map((item) => item.sector))],
-    [],
+  const isAdmin = getIsAdmin();
+
+  const currentData = useMemo(
+    () => PERIOD_DATA[selectedPeriod] || PERIOD_DATA["2019-2026"],
+    [selectedPeriod],
   );
 
-  const statuses = ["Tümü", "Stabil", "Büyüme", "İzleme", "Risk İncelemesi"];
+  const filteredChart = useMemo(() => {
+    const list = currentData.yearlyChart;
+    if (yearRange === "2023-2026") {
+      return list.filter((item) => Number(item.year) >= 2023);
+    }
+    if (yearRange === "last3") {
+      return list.slice(-3);
+    }
+    return list;
+  }, [currentData.yearlyChart, yearRange]);
 
-  const filteredHoldings = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase("tr-TR");
+  const activeYearItem = useMemo(
+    () =>
+      filteredChart.find((item) => item.year === selectedYear) ||
+      filteredChart[filteredChart.length - 1] ||
+      null,
+    [filteredChart, selectedYear],
+  );
 
-    return holdingsData
-      .filter((item) => {
-        const matchesSearch =
-          !query ||
-          item.name.toLocaleLowerCase("tr-TR").includes(query) ||
-          item.sector.toLocaleLowerCase("tr-TR").includes(query);
-        const matchesSector =
-          selectedSector === "Tümü" || item.sector === selectedSector;
-        const matchesStatus =
-          selectedStatus === "Tümü" || item.status === selectedStatus;
-
-        return matchesSearch && matchesSector && matchesStatus;
-      })
-      .sort((a, b) => {
-        const { key, direction } = sortConfig;
-        const factor = direction === "asc" ? 1 : -1;
-
-        if (typeof a[key] === "string") {
-          return a[key].localeCompare(b[key], "tr-TR") * factor;
-        }
-        return (a[key] - b[key]) * factor;
-      });
-  }, [search, selectedSector, selectedStatus, sortConfig]);
-
-  const handleSort = (key) => {
-    setSortConfig((prev) => ({
-      key,
-      direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc",
-    }));
+  const getActiveValue = (item) => {
+    if (seriesFilter === "resolved") return item.resolved;
+    if (seriesFilter === "forwarded") return item.forwarded;
+    return item.resolved + item.forwarded;
   };
 
+  const maxActiveValue = useMemo(
+    () => Math.max(1, ...filteredChart.map((item) => getActiveValue(item))),
+    [filteredChart, seriesFilter],
+  );
+
   return (
-    <DashboardLayout
-      activePage="dashboard"
-      searchValue={search}
-      onSearchChange={setSearch}
-    >
-      <div className="container-fluid px-4">
-        <div className="dashboard-heading d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-2">
-          <div>
-            <h1 className="mt-4 mb-1">Dashboard</h1>
-            <p className="text-muted mb-0">
-              İştirak portföyünüzün genel görünümü
-            </p>
-          </div>
-          <span className="badge text-bg-light border">Örnek veriler</span>
-        </div>
+    <DashboardLayout activePage="dashboard">
+      <div className="container-fluid px-4 py-4">
+        <header className="mb-4">
+          <h1 className="h4 fw-bold mb-1 text-dark">Genel bakış</h1>
+          <p className="text-muted small mb-0">{currentData.subtext}</p>
+        </header>
 
-        <ol className="breadcrumb mb-4 mt-3">
-          <li className="breadcrumb-item active">Genel Bakış</li>
-        </ol>
-
-        <div className="row">
-          <div className="col-xl-3 col-md-6">
-            <div className="card dashboard-stat bg-primary text-white mb-4">
-              <div className="card-body d-flex flex-column gap-1">
-                <span>Toplam İştirak</span>
-                <strong>12</strong>
-              </div>
-              <a
-                className="card-footer d-flex align-items-center justify-content-between text-white text-decoration-none"
-                href="#istirakler"
-              >
-                <span>İştirakleri Görüntüle</span>
-                <ChevronRight size={16} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-
-          <div className="col-xl-3 col-md-6">
-            <div className="card dashboard-stat bg-warning text-white mb-4">
-              <div className="card-body d-flex flex-column gap-1">
-                <span>Portföy Değeri</span>
-                <strong>₺284,5 Mn</strong>
-              </div>
-              <a
-                className="card-footer d-flex align-items-center justify-content-between text-white text-decoration-none"
-                href="#analizler"
-              >
-                <span>Detayları Görüntüle</span>
-                <ChevronRight size={16} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-
-          <div className="col-xl-3 col-md-6">
-            <div className="card dashboard-stat bg-success text-white mb-4">
-              <div className="card-body d-flex flex-column gap-1">
-                <span>Ortalama FAVÖK Marjı</span>
-                <strong>%18,6</strong>
-              </div>
-              <a
-                className="card-footer d-flex align-items-center justify-content-between text-white text-decoration-none"
-                href="#analizler"
-              >
-                <span>Analizi Görüntüle</span>
-                <ChevronRight size={16} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-
-          <div className="col-xl-3 col-md-6">
-            <div className="card dashboard-stat bg-danger text-white mb-4">
-              <div className="card-body d-flex flex-column gap-1">
-                <span>Risk İncelemesi</span>
-                <strong>2 iştirak</strong>
-              </div>
-              <a
-                className="card-footer d-flex align-items-center justify-content-between text-white text-decoration-none"
-                href="#istirakler"
-                onClick={() => setSelectedStatus("Risk İncelemesi")}
-              >
-                <span>İncelemeleri Görüntüle</span>
-                <ChevronRight size={16} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <div className="row" id="analizler">
-          <div className="col-xl-6">
-            <section className="card mb-4">
-              <div className="card-header d-flex align-items-center gap-2">
-                <GraphUp
-                  size={16}
-                  className="text-secondary flex-shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Portföy Değişimi</span>
-              </div>
-              <div className="card-body chart-body">
-                <svg
-                  className="dashboard-chart"
-                  viewBox="0 0 640 220"
-                  role="img"
-                  aria-label="Aylara göre portföy değerindeki artış grafiği"
+        <section className="card border shadow-none rounded-3 mb-4">
+          <div className="card-body p-3 p-sm-4">
+            <div className="d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-3">
+              <div>
+                <label
+                  htmlFor="dashboardPeriodSelect"
+                  className="form-label small text-muted mb-1"
                 >
-                  <g className="chart-grid">
-                    <path d="M48 25H620M48 70H620M48 115H620M48 160H620M48 205H620" />
-                    <path d="M48 20V205M190 20V205M333 20V205M476 20V205M620 20V205" />
-                  </g>
-                  <path
-                    className="chart-area"
-                    d="M48 170L120 145L190 157L262 105L333 119L405 82L476 96L548 52L620 34V205H48Z"
-                  />
-                  <path
-                    className="chart-line"
-                    d="M48 170L120 145L190 157L262 105L333 119L405 82L476 96L548 52L620 34"
-                  />
-                  <g className="chart-labels">
-                    <text x="48" y="218">
-                      Oca
-                    </text>
-                    <text x="183" y="218">
-                      Mar
-                    </text>
-                    <text x="326" y="218">
-                      May
-                    </text>
-                    <text x="469" y="218">
-                      Tem
-                    </text>
-                    <text x="609" y="218">
-                      Eyl
-                    </text>
-                  </g>
-                </svg>
-              </div>
-            </section>
-          </div>
-
-          <div className="col-xl-6">
-            <section className="card mb-4">
-              <div className="card-header d-flex align-items-center gap-2">
-                <BarChart
-                  size={16}
-                  className="text-secondary flex-shrink-0"
-                  aria-hidden="true"
-                />
-                <span>Sektöre Göre Dağılım</span>
-              </div>
-              <div className="card-body chart-body">
-                <svg
-                  className="dashboard-chart"
-                  viewBox="0 0 640 220"
-                  role="img"
-                  aria-label="Sektörlere göre iştirak sayısı grafiği"
+                  Dönem
+                </label>
+                <select
+                  id="dashboardPeriodSelect"
+                  className="form-select form-select-sm"
+                  style={{ width: "160px" }}
+                  value={selectedPeriod}
+                  onChange={(e) => setSelectedPeriod(e.target.value)}
                 >
-                  <g className="chart-grid">
-                    <path d="M48 25H620M48 70H620M48 115H620M48 160H620M48 205H620" />
-                  </g>
-                  <g className="chart-bars">
-                    <rect x="82" y="72" width="48" height="133" rx="3" />
-                    <rect x="172" y="108" width="48" height="97" rx="3" />
-                    <rect x="262" y="48" width="48" height="157" rx="3" />
-                    <rect x="352" y="132" width="48" height="73" rx="3" />
-                    <rect x="442" y="92" width="48" height="113" rx="3" />
-                    <rect x="532" y="153" width="48" height="52" rx="3" />
-                  </g>
-                  <g className="chart-labels">
-                    <text x="106" y="218">
-                      Enerji
-                    </text>
-                    <text x="196" y="218">
-                      Gıda
-                    </text>
-                    <text x="286" y="218">
-                      Teknoloji
-                    </text>
-                    <text x="376" y="218">
-                      Turizm
-                    </text>
-                    <text x="466" y="218">
-                      Lojistik
-                    </text>
-                    <text x="556" y="218">
-                      Diğer
-                    </text>
-                  </g>
-                </svg>
+                  <option value="2019-2026">2019–2026</option>
+                  <option value="2023-2026">2023–2026</option>
+                </select>
               </div>
-            </section>
-          </div>
-        </div>
-
-        <section className="card mb-4" id="istirakler">
-          <div className="card-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
-            <span className="d-inline-flex align-items-center gap-2 fw-semibold">
-              <Table
-                size={16}
-                className="text-secondary flex-shrink-0"
-                aria-hidden="true"
-              />
-              <span>İştirak Listesi</span>
-              <span className="badge text-bg-secondary rounded-pill">
-                {filteredHoldings.length}
-              </span>
-            </span>
-
-            <div className="d-flex flex-wrap align-items-center gap-2">
-              <select
-                className="form-select form-select-sm w-auto"
-                aria-label="Sektöre göre filtrele"
-                value={selectedSector}
-                onChange={(e) => setSelectedSector(e.target.value)}
-              >
-                {sectors.map((sector) => (
-                  <option key={sector} value={sector}>
-                    {sector === "Tümü" ? "Tüm Sektörler" : sector}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                className="form-select form-select-sm w-auto"
-                aria-label="Duruma göre filtrele"
-                value={selectedStatus}
-                onChange={(e) => setSelectedStatus(e.target.value)}
-              >
-                {statuses.map((status) => (
-                  <option key={status} value={status}>
-                    {status === "Tümü" ? "Tüm Durumlar" : status}
-                  </option>
-                ))}
-              </select>
-
-              {(search ||
-                selectedSector !== "Tümü" ||
-                selectedStatus !== "Tümü") && (
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary btn-sm"
-                  onClick={() => {
-                    setSearch("");
-                    setSelectedSector("Tümü");
-                    setSelectedStatus("Tümü");
-                  }}
-                >
-                  Temizle
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="card-body p-0">
-            <div className="table-responsive">
-              <table className="table table-hover align-middle mb-0 small">
-                <thead className="table-light">
-                  <tr>
-                    <th scope="col" className="ps-3">
-                      <button
-                        type="button"
-                        className="btn btn-link btn-sm p-0 text-dark text-decoration-none fw-bold d-inline-flex align-items-center gap-1"
-                        onClick={() => handleSort("name")}
-                      >
-                        <span>İştirak Adı</span>
-                        <ArrowDownUp size={12} aria-hidden="true" />
-                      </button>
-                    </th>
-                    <th scope="col">Sektör</th>
-                    <th scope="col" className="text-end">
-                      <button
-                        type="button"
-                        className="btn btn-link btn-sm p-0 text-dark text-decoration-none fw-bold d-inline-flex align-items-center gap-1"
-                        onClick={() => handleSort("shareRatio")}
-                      >
-                        <span>Pay Oranı</span>
-                        <ArrowDownUp size={12} aria-hidden="true" />
-                      </button>
-                    </th>
-                    <th scope="col" className="text-end">
-                      <button
-                        type="button"
-                        className="btn btn-link btn-sm p-0 text-dark text-decoration-none fw-bold d-inline-flex align-items-center gap-1"
-                        onClick={() => handleSort("portfolioValue")}
-                      >
-                        <span>Portföy Değeri</span>
-                        <ArrowDownUp size={12} aria-hidden="true" />
-                      </button>
-                    </th>
-                    <th scope="col" className="text-end">
-                      <button
-                        type="button"
-                        className="btn btn-link btn-sm p-0 text-dark text-decoration-none fw-bold d-inline-flex align-items-center gap-1"
-                        onClick={() => handleSort("ebitdaMargin")}
-                      >
-                        <span>FAVÖK Marjı</span>
-                        <ArrowDownUp size={12} aria-hidden="true" />
-                      </button>
-                    </th>
-                    <th scope="col">Durum</th>
-                    <th scope="col" className="text-end pe-3">
-                      Son Veri
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredHoldings.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="text-center text-muted py-4">
-                        Filtre kriterlerine uygun iştirak bulunamadı.
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredHoldings.map((item) => (
-                      <tr key={item.id}>
-                        <td className="ps-3 fw-semibold text-dark">
-                          {item.name}
-                        </td>
-                        <td>
-                          <span className="badge text-bg-light border">
-                            {item.sector}
-                          </span>
-                        </td>
-                        <td className="text-end">
-                          %{item.shareRatio.toFixed(1).replace(".", ",")}
-                        </td>
-                        <td className="text-end fw-semibold">
-                          ₺{item.portfolioValue.toFixed(1).replace(".", ",")} Mn
-                        </td>
-                        <td className="text-end">
-                          %{item.ebitdaMargin.toFixed(1).replace(".", ",")}
-                        </td>
-                        <td>
-                          <span
-                            className={`badge rounded-pill ${
-                              statusBadgeVariants[item.status] ||
-                              "text-bg-secondary"
-                            }`}
-                          >
-                            {item.status}
-                          </span>
-                        </td>
-                        <td className="text-end pe-3 text-muted">
-                          {item.lastUpdate}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+              <div className="text-muted small">{currentData.sourceNote}</div>
             </div>
           </div>
         </section>
+
+        <div className="row g-3 mb-4">
+          {isAdmin && (
+            <div className="col-sm-6 col-xl">
+              <div className="card border shadow-none rounded-3 h-100">
+                <div className="card-body p-3 p-sm-4 d-flex flex-column">
+                  <span className="text-muted small mb-2">
+                    Veri gönderen firma
+                  </span>
+                  <strong className="h3 fw-bold mb-2 text-dark">
+                    {currentData.sentCompanies}
+                  </strong>
+                  <small className="text-muted mt-auto">
+                    {currentData.sentCompaniesSubtext}
+                  </small>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="col-sm-6 col-xl">
+            <div className="card border shadow-none rounded-3 h-100">
+              <div className="card-body p-3 p-sm-4 d-flex flex-column">
+                <span className="text-muted small mb-2">Toplam başvuru</span>
+                <strong className="h3 fw-bold mb-2 text-dark">
+                  {currentData.totalApplications}
+                </strong>
+                <small className="text-muted mt-auto">
+                  {currentData.totalApplicationsSubtext}
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-sm-6 col-xl">
+            <div className="card border shadow-none rounded-3 h-100">
+              <div className="card-body p-3 p-sm-4 d-flex flex-column">
+                <span className="text-muted small mb-2">
+                  Anında çözüm oranı
+                </span>
+                <strong className="h3 fw-bold mb-2 text-dark">
+                  {currentData.instantResolutionRate}
+                </strong>
+                <small className="text-muted mt-auto">
+                  {currentData.instantResolutionSubtext}
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-sm-6 col-xl">
+            <div className="card border shadow-none rounded-3 h-100">
+              <div className="card-body p-3 p-sm-4 d-flex flex-column">
+                <span className="text-muted small mb-2">
+                  100 başvuru başına şikayet
+                </span>
+                <strong className="h3 fw-bold mb-2 text-dark">
+                  {currentData.complaintsPer100}
+                </strong>
+                <small className="text-muted mt-auto">
+                  {currentData.complaintsPer100Subtext}
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <div className="col-sm-6 col-xl">
+            <div className="card border shadow-none rounded-3 h-100">
+              <div className="card-body p-3 p-sm-4 d-flex flex-column">
+                <span className="text-muted small mb-2">
+                  Ort. kurum içi süre
+                </span>
+                <strong className="h3 fw-bold mb-2 text-dark">
+                  {currentData.avgInternalDuration}
+                </strong>
+                <small className="text-muted mt-auto">
+                  {currentData.avgInternalDurationSubtext}
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="row g-3">
+          <div className={isAdmin ? "col-xl-8" : "col-12"}>
+            <section className="card border shadow-none rounded-3 h-100">
+              <div className="card-body p-3 p-sm-4 d-flex flex-column">
+                <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-2 mb-3">
+                  <h2 className="h6 fw-bold mb-0 text-dark">
+                    Yıllık başvuru: anında çözülen ve birime iletilen
+                  </h2>
+
+                  <div className="d-flex flex-wrap align-items-center gap-2">
+                    <select
+                      aria-label="Yıl aralığı seçimi"
+                      className="form-select form-select-sm"
+                      style={{ width: "140px" }}
+                      value={yearRange}
+                      onChange={(e) => setYearRange(e.target.value)}
+                    >
+                      <option value="all">Tüm yıllar</option>
+                      <option value="2023-2026">2023–2026</option>
+                      <option value="last3">Son 3 yıl</option>
+                    </select>
+
+                    <div className="btn-group btn-group-sm" role="group">
+                      <button
+                        type="button"
+                        className={`btn ${
+                          viewMode === "count"
+                            ? "btn-dark"
+                            : "btn-outline-secondary bg-white text-dark"
+                        }`}
+                        onClick={() => setViewMode("count")}
+                      >
+                        Adet
+                      </button>
+                      <button
+                        type="button"
+                        className={`btn ${
+                          viewMode === "share"
+                            ? "btn-dark"
+                            : "btn-outline-secondary bg-white text-dark"
+                        }`}
+                        onClick={() => setViewMode("share")}
+                      >
+                        Oran (%)
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="d-flex flex-wrap gap-2 mb-3">
+                  <button
+                    type="button"
+                    className={`btn btn-sm py-1 px-2 ${
+                      seriesFilter === "all"
+                        ? "btn-primary"
+                        : "btn-outline-secondary bg-white text-dark"
+                    }`}
+                    onClick={() => setSeriesFilter("all")}
+                  >
+                    Tümü
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn btn-sm py-1 px-2 d-inline-flex align-items-center gap-2 ${
+                      seriesFilter === "resolved"
+                        ? "btn-success"
+                        : "btn-outline-secondary bg-white text-dark"
+                    }`}
+                    onClick={() =>
+                      setSeriesFilter((prev) =>
+                        prev === "resolved" ? "all" : "resolved",
+                      )
+                    }
+                  >
+                    <span
+                      className="rounded-circle d-inline-block"
+                      style={{
+                        width: "8px",
+                        height: "8px",
+                        backgroundColor: "#097953",
+                      }}
+                    />
+                    <span>Anında çözüm</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn btn-sm py-1 px-2 d-inline-flex align-items-center gap-2 ${
+                      seriesFilter === "forwarded"
+                        ? "btn-warning text-dark"
+                        : "btn-outline-secondary bg-white text-dark"
+                    }`}
+                    onClick={() =>
+                      setSeriesFilter((prev) =>
+                        prev === "forwarded" ? "all" : "forwarded",
+                      )
+                    }
+                  >
+                    <span
+                      className="rounded-circle d-inline-block"
+                      style={{
+                        width: "8px",
+                        height: "8px",
+                        backgroundColor: "#b55309",
+                      }}
+                    />
+                    <span>Birime iletilen</span>
+                  </button>
+                </div>
+
+                {activeYearItem && (
+                  <div className="bg-light border rounded-3 px-3 py-2 mb-3 small d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span className="fw-semibold text-dark">
+                      {activeYearItem.year} yılı detayı
+                    </span>
+                    <div className="d-flex flex-wrap align-items-center gap-3 text-muted">
+                      <span>
+                        Toplam:{" "}
+                        <strong className="text-dark">
+                          {formatNumberTr(
+                            activeYearItem.resolved + activeYearItem.forwarded,
+                          )}
+                        </strong>
+                      </span>
+                      <span>
+                        Anında çözüm:{" "}
+                        <strong className="text-dark">
+                          {formatNumberTr(activeYearItem.resolved)}
+                        </strong>{" "}
+                        (%
+                        {Math.round(
+                          (activeYearItem.resolved /
+                            (activeYearItem.resolved +
+                              activeYearItem.forwarded)) *
+                            100,
+                        )}
+                        )
+                      </span>
+                      <span>
+                        Birime iletilen:{" "}
+                        <strong className="text-dark">
+                          {formatNumberTr(activeYearItem.forwarded)}
+                        </strong>{" "}
+                        (%
+                        {100 -
+                          Math.round(
+                            (activeYearItem.resolved /
+                              (activeYearItem.resolved +
+                                activeYearItem.forwarded)) *
+                              100,
+                          )}
+                        )
+                      </span>
+                      {isAdmin && (
+                        <Link
+                          to={`/uploaded-documents?year=${activeYearItem.year}`}
+                          className="btn btn-outline-secondary bg-white text-dark btn-sm py-1 px-2 fw-semibold d-inline-flex align-items-center gap-2"
+                        >
+                          <FolderCheck size={13} aria-hidden="true" />
+                          <span>{activeYearItem.year} belgeleri</span>
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <div
+                  className="d-flex align-items-end justify-content-between gap-2 gap-sm-3 pt-4 pb-2 flex-grow-1"
+                  style={{ minHeight: "230px" }}
+                >
+                  {filteredChart.map((item) => {
+                    const total = item.resolved + item.forwarded;
+                    const resolvedSharePct = Math.round(
+                      (item.resolved / total) * 100,
+                    );
+                    const forwardedSharePct = 100 - resolvedSharePct;
+                    const isSelectedYear = activeYearItem?.year === item.year;
+
+                    const activeValue = getActiveValue(item);
+                    const totalHeightPct =
+                      viewMode === "share"
+                        ? 100
+                        : Math.max(
+                            12,
+                            Math.round((activeValue / maxActiveValue) * 100),
+                          );
+
+                    const topLabel =
+                      viewMode === "share"
+                        ? seriesFilter === "forwarded"
+                          ? `%${forwardedSharePct}`
+                          : `%${resolvedSharePct}`
+                        : formatNumberTr(activeValue);
+
+                    const showForwarded = seriesFilter !== "resolved";
+                    const showResolved = seriesFilter !== "forwarded";
+
+                    const forwardedHeightStyle =
+                      viewMode === "share"
+                        ? `${forwardedSharePct}%`
+                        : showForwarded && showResolved
+                          ? `${forwardedSharePct}%`
+                          : "100%";
+
+                    const resolvedHeightStyle =
+                      viewMode === "share"
+                        ? `${resolvedSharePct}%`
+                        : showForwarded && showResolved
+                          ? `${resolvedSharePct}%`
+                          : "100%";
+
+                    return (
+                      <button
+                        key={item.year}
+                        type="button"
+                        onClick={() => setSelectedYear(item.year)}
+                        onMouseEnter={() => setSelectedYear(item.year)}
+                        className={`btn btn-link p-0 text-decoration-none d-flex flex-column align-items-center flex-fill h-100 justify-content-end rounded-2 ${
+                          isSelectedYear ? "bg-light" : ""
+                        }`}
+                      >
+                        <span className="text-muted small mb-1">
+                          {topLabel}
+                        </span>
+                        <div
+                          className="w-100 d-flex flex-column overflow-hidden rounded-1"
+                          style={{
+                            maxWidth: "56px",
+                            height: `${totalHeightPct}%`,
+                            minHeight: "28px",
+                          }}
+                        >
+                          {showForwarded && (
+                            <div
+                              style={{
+                                height: forwardedHeightStyle,
+                                backgroundColor: "#b55309",
+                              }}
+                            />
+                          )}
+                          {showResolved && (
+                            <div
+                              style={{
+                                height: resolvedHeightStyle,
+                                backgroundColor: "#097953",
+                              }}
+                            />
+                          )}
+                        </div>
+                        <span
+                          className={`small mt-2 ${
+                            isSelectedYear
+                              ? "fw-bold text-dark"
+                              : "text-muted fw-normal"
+                          }`}
+                        >
+                          {item.year}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <p className="text-muted small mt-3 mb-0">
+                  Bir yıla tıklayarak veya üzerine gelerek detayını
+                  inceleyebilirsiniz. Yeşil: anında çözüm · Turuncu: birime
+                  iletilen
+                </p>
+              </div>
+            </section>
+          </div>
+
+          {isAdmin && (
+            <div className="col-xl-4">
+              <section className="card border shadow-none rounded-3 h-100">
+                <div className="card-body p-3 p-sm-4 d-flex flex-column">
+                  <h2 className="h6 fw-bold mb-4 text-dark">Veri durumu</h2>
+
+                  <div className="d-flex justify-content-between align-items-center py-2 border-bottom small">
+                    <span className="text-dark">Yüklendi</span>
+                    <span className="badge rounded-pill px-3 py-2 fw-semibold doc-badge-uploaded">
+                      {currentData.statusCounts.uploaded}
+                    </span>
+                  </div>
+
+                  <div className="d-flex justify-content-between align-items-center py-2 border-bottom small">
+                    <span className="text-dark">Uyarılı yükleme</span>
+                    <span className="badge rounded-pill px-3 py-2 fw-semibold doc-badge-warning">
+                      {currentData.statusCounts.warning}
+                    </span>
+                  </div>
+
+                  <div className="d-flex justify-content-between align-items-center py-2 border-bottom small mb-3">
+                    <span className="text-dark">Bekleyen firma</span>
+                    <span className="badge rounded-pill px-3 py-2 fw-semibold doc-badge-waiting">
+                      {currentData.statusCounts.waiting}
+                    </span>
+                  </div>
+
+                  <p className="text-muted small mb-0 mt-auto">
+                    Analiz yalnızca yüklenen belgelerden hesaplanır; yüklemeyen
+                    firmalar toplamı etkiler ve panelde uyarı gösterilir.
+                  </p>
+                </div>
+              </section>
+            </div>
+          )}
+        </div>
       </div>
     </DashboardLayout>
   );

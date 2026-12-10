@@ -1,95 +1,133 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowCounterclockwise,
-  ArrowRight,
-  Check2Circle,
   CheckCircleFill,
-  CloudUpload,
-  Download,
-  ExclamationTriangleFill,
   FileEarmarkExcel,
+  InfoCircleFill,
+  Upload,
 } from "react-bootstrap-icons";
 import DashboardLayout from "../components/DashboardLayout";
 import {
-  pageMappings,
-  templateHeaders,
-  validationResults,
+  ACCEPTED_EXCEL_EXTENSIONS,
+  defaultCompanySelection,
+  defaultPeriodSelection,
+  excelChecklistItems,
+  excelCompanyOptions,
+  excelPeriodOptions,
+  excelTemplateColumns,
+  excelUploadGuidelines,
 } from "../data/excelUploadData";
-import "../assets/css/ExcelUploadPage.css";
-
-function downloadTemplate() {
-  const csv = `\uFEFF${templateHeaders.join(";")}\r\n`;
-  const url = URL.createObjectURL(
-    new Blob([csv], { type: "text/csv;charset=utf-8" }),
-  );
-  const downloadLink = document.createElement("a");
-  downloadLink.href = url;
-  downloadLink.download = "istirak-yukleme-sablonu.csv";
-  downloadLink.click();
-  URL.revokeObjectURL(url);
-}
 
 export default function ExcelUploadPage() {
   const fileInputRef = useRef(null);
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [message, setMessage] = useState("");
-  const [messageVariant, setMessageVariant] = useState("info");
-  const [isDragging, setIsDragging] = useState(false);
 
-  const processFile = (file) => {
+  const [selectedCompany, setSelectedCompany] = useState(
+    defaultCompanySelection,
+  );
+  const [selectedPeriod, setSelectedPeriod] = useState(defaultPeriodSelection);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [recentUploads, setRecentUploads] = useState([]);
+
+  const handleFileSelection = (file) => {
     if (!file) return;
 
-    if (!/\.(xlsx|xls|xlsm)$/i.test(file.name)) {
-      setSelectedFile(null);
-      setMessageVariant("warning");
-      setMessage("Lütfen .xlsx, .xls veya .xlsm uzantılı bir dosya seçin.");
-      if (fileInputRef.current) fileInputRef.current.value = "";
-      return;
-    }
-
-    setSelectedFile(file);
-    setMessageVariant("info");
-    setMessage("Dosya seçildi. İçerik henüz sunucuya gönderilmedi.");
-  };
-
-  const handleFileChange = (event) => {
-    processFile(event.target.files?.[0]);
-  };
-
-  const handleDrop = (event) => {
-    event.preventDefault();
-    setIsDragging(false);
-    processFile(event.dataTransfer.files?.[0]);
-  };
-
-  const resetUpload = () => {
-    setSelectedFile(null);
-    setMessage("");
-    setMessageVariant("info");
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
-
-  const handleComplete = () => {
-    if (!selectedFile) {
-      setMessageVariant("warning");
-      setMessage("Devam etmek için önce bir Excel dosyası seçin.");
-      return;
-    }
-
-    setMessageVariant("info");
-    setMessage(
-      "Dosya seçildi ancak kalıcı yükleme için sunucu bağlantısı henüz yapılandırılmadı.",
+    const fileName = file.name.toLowerCase();
+    const isValidExtension = ACCEPTED_EXCEL_EXTENSIONS.some((ext) =>
+      fileName.endsWith(ext),
     );
+
+    if (!isValidExtension) {
+      setErrorMessage(
+        "Yalnızca .xlsx veya .xls uzantılı Excel dosyaları seçilebilir.",
+      );
+      setStatusMessage("");
+      return;
+    }
+
+    setErrorMessage("");
+    setSelectedFile(file);
+    setStatusMessage(`${file.name} dosyası yükleme için hazır.`);
+  };
+
+  const handleFileInputChange = (e) => {
+    const file = e.target.files?.[0];
+    handleFileSelection(file);
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    handleFileSelection(file);
+  };
+
+  const handleUploadSubmit = (e) => {
+    e.preventDefault();
+
+    if (!selectedFile) {
+      setErrorMessage("Lütfen önce bir Excel dosyası seçin.");
+      setStatusMessage("");
+      return;
+    }
+
+    const nowLabel = new Date().toLocaleTimeString("tr-TR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    const newRecord = {
+      id: `${Date.now()}-${selectedFile.name}`,
+      company: selectedCompany,
+      period: selectedPeriod,
+      fileName: selectedFile.name,
+      sizeKb: Math.max(1, Math.round(selectedFile.size / 1024)),
+      time: nowLabel,
+      status: "Önizleme hazır",
+    };
+
+    setRecentUploads((prev) => [newRecord, ...prev]);
+    setErrorMessage("");
+    setStatusMessage(
+      `${selectedCompany} (${selectedPeriod}) için "${selectedFile.name}" dosyası kuyruğa alındı.`,
+    );
+    setSelectedFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const handleResetForm = () => {
+    setSelectedCompany(defaultCompanySelection);
+    setSelectedPeriod(defaultPeriodSelection);
+    setSelectedFile(null);
+    setErrorMessage("");
+    setStatusMessage("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
   return (
     <DashboardLayout activePage="excel-upload">
-      <div className="container-fluid px-4 py-4 excel-upload-page">
-        <header className="mb-3">
-          <h1 className="h4 fw-bold mb-1">Excel&apos;den veri yükle</h1>
+      <div className="container-fluid px-4 py-4">
+        <header className="mb-4">
+          <h1 className="h4 fw-bold mb-1 text-dark">Excel&apos;den yükle</h1>
           <p className="text-muted small mb-0">
-            Dosyayı yükleyin, doğrulama sonucunu inceleyin, yüklemeyi tamamlayın
+            Şablon Excel dosyalarını seçerek dönem bazlı verileri sisteme
+            aktarın
           </p>
         </header>
 
@@ -98,215 +136,287 @@ export default function ExcelUploadPage() {
           aria-label="Veri giriş yöntemleri"
         >
           <button
-            className="btn btn-primary btn-sm fw-semibold d-inline-flex align-items-center gap-2"
+            className="btn btn-primary btn-sm fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2"
             type="button"
             aria-current="page"
           >
-            <FileEarmarkExcel size={13} aria-hidden="true" />
+            <FileEarmarkExcel size={14} aria-hidden="true" />
             <span>Excel&apos;den yükle</span>
           </button>
           <Link
             to="/weekly-entry"
-            className="btn btn-outline-secondary bg-white text-dark btn-sm fw-semibold"
+            className="btn btn-outline-secondary bg-white text-dark btn-sm fw-semibold px-3 py-2"
           >
             Haftalık tablo
           </Link>
           <Link
             to="/weekly-entry#tek-kayit-ekle"
-            className="btn btn-outline-secondary bg-white text-dark btn-sm fw-semibold"
+            className="btn btn-outline-secondary bg-white text-dark btn-sm fw-semibold px-3 py-2"
           >
             Tek kayıt formu
           </Link>
         </nav>
 
-        <div className="row g-3">
-          <div className="col-lg-6">
-            <section className="card border-0 shadow-sm rounded-3 mb-4">
+        {errorMessage && (
+          <div
+            className="alert alert-danger py-2 small d-flex justify-content-between align-items-center mb-4"
+            role="alert"
+          >
+            <span>{errorMessage}</span>
+            <button
+              type="button"
+              className="btn-close btn-sm"
+              aria-label="Kapat"
+              onClick={() => setErrorMessage("")}
+            />
+          </div>
+        )}
+
+        {statusMessage && (
+          <div
+            className="alert alert-success py-2 small d-flex justify-content-between align-items-center mb-4"
+            role="status"
+          >
+            <span>{statusMessage}</span>
+            <button
+              type="button"
+              className="btn-close btn-sm"
+              aria-label="Kapat"
+              onClick={() => setStatusMessage("")}
+            />
+          </div>
+        )}
+
+        <div className="row g-3 align-items-start">
+          <div className="col-xl-8">
+            <form
+              onSubmit={handleUploadSubmit}
+              className="card border shadow-none rounded-3 mb-3"
+            >
               <div className="card-body p-3 p-sm-4">
-                <h2 className="h6 fw-bold mb-3 d-flex align-items-center gap-2">
-                  <FileEarmarkExcel
-                    size={16}
-                    className="text-primary flex-shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>1 · Çalışma kitabı</span>
-                </h2>
+                <h2 className="h6 fw-bold mb-3 text-dark">Dosya yükleme</h2>
 
-                <div
-                  className={`excel-file-dropzone d-flex flex-column align-items-center justify-content-center p-3 text-center mb-2 ${
-                    isDragging
-                      ? "border-primary bg-primary bg-opacity-10"
-                      : "bg-light"
-                  }`}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
-                  }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={handleDrop}
-                >
-                  <input
-                    ref={fileInputRef}
-                    className="visually-hidden"
-                    type="file"
-                    accept=".xlsx,.xls,.xlsm"
-                    onChange={handleFileChange}
-                    aria-label="Excel dosyası seç"
-                  />
-
-                  <div className="mb-2 text-primary">
-                    {selectedFile ? (
-                      <FileEarmarkExcel size={28} aria-hidden="true" />
-                    ) : (
-                      <CloudUpload size={28} aria-hidden="true" />
-                    )}
+                <div className="row g-3 mb-3">
+                  <div className="col-md-6">
+                    <label
+                      htmlFor="excelCompanySelect"
+                      className="form-label small fw-semibold text-dark"
+                    >
+                      İştirak / Firma
+                    </label>
+                    <select
+                      id="excelCompanySelect"
+                      className="form-select form-select-sm"
+                      value={selectedCompany}
+                      onChange={(e) => setSelectedCompany(e.target.value)}
+                    >
+                      {excelCompanyOptions.map((company) => (
+                        <option key={company} value={company}>
+                          {company}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
-                  <strong className="small d-block">
-                    {selectedFile ? selectedFile.name : "Henüz dosya seçilmedi"}
-                  </strong>
-                  <p className="text-muted small my-2">
-                    {selectedFile
-                      ? `${(selectedFile.size / 1024 / 1024).toFixed(2)} MB · Analiz bekliyor`
-                      : "Dosyayı buraya sürükleyin veya seçin (.xlsx, .xls, .xlsm)"}
-                  </p>
-
-                  <div className="d-flex flex-wrap justify-content-center gap-2">
-                    <button
-                      className="btn btn-primary btn-sm fw-semibold d-inline-flex align-items-center gap-2"
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
+                  <div className="col-md-6">
+                    <label
+                      htmlFor="excelPeriodSelect"
+                      className="form-label small fw-semibold text-dark"
                     >
-                      <CloudUpload size={15} aria-hidden="true" />
-                      <span>Dosya seç</span>
-                    </button>
-                    <button
-                      className="btn btn-outline-secondary btn-sm fw-semibold d-inline-flex align-items-center gap-2"
-                      type="button"
-                      onClick={downloadTemplate}
+                      Dönem
+                    </label>
+                    <select
+                      id="excelPeriodSelect"
+                      className="form-select form-select-sm"
+                      value={selectedPeriod}
+                      onChange={(e) => setSelectedPeriod(e.target.value)}
                     >
-                      <Download size={15} aria-hidden="true" />
-                      <span>Şablonu indir</span>
-                    </button>
+                      {excelPeriodOptions.map((period) => (
+                        <option key={period} value={period}>
+                          {period}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
 
-                <small className="text-muted">
-                  Şablon, Excel ile açılabilen CSV biçiminde indirilir.
-                </small>
-              </div>
-            </section>
+                <div
+                  className={`border border-2 border-dashed rounded-3 p-4 text-center mb-3 ${
+                    isDragging
+                      ? "border-primary bg-primary bg-opacity-10"
+                      : "border-secondary-subtle bg-light"
+                  }`}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                >
+                  <Upload
+                    size={24}
+                    className="text-primary mb-2"
+                    aria-hidden="true"
+                  />
+                  <div className="fw-semibold small text-dark mb-1">
+                    Excel dosyasını buraya sürükleyin veya bilgisayarınızdan
+                    seçin
+                  </div>
+                  <div className="text-muted small mb-3">
+                    Desteklenen formatlar: .xlsx, .xls
+                  </div>
 
-            <section className="card border-0 shadow-sm rounded-3">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".xlsx,.xls"
+                    className="d-none"
+                    id="excelFileInput"
+                    onChange={handleFileInputChange}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary bg-white text-dark btn-sm fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <FileEarmarkExcel size={14} aria-hidden="true" />
+                    <span>Dosya seç</span>
+                  </button>
+
+                  {selectedFile && (
+                    <div className="mt-3 small fw-semibold text-dark">
+                      Seçili dosya: {selectedFile.name} (
+                      {Math.max(1, Math.round(selectedFile.size / 1024))} KB)
+                    </div>
+                  )}
+                </div>
+
+                <div className="d-flex flex-wrap gap-2">
+                  <button
+                    type="submit"
+                    className="btn btn-primary btn-sm fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2"
+                  >
+                    <Upload size={14} aria-hidden="true" />
+                    <span>Yüklemeyi başlat</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary bg-white text-dark btn-sm fw-semibold px-3 py-2"
+                    onClick={handleResetForm}
+                  >
+                    Temizle
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <section className="card border shadow-none rounded-3">
               <div className="card-body p-3 p-sm-4">
-                <h2 className="h6 fw-bold mb-3">
-                  Excel sayfası → platform ekranı
+                <h2 className="h6 fw-bold mb-3 text-dark">
+                  Beklenen şablon sütunları
                 </h2>
-                <ul className="list-group list-group-flush">
-                  {pageMappings.map(([sheet, destination], index) => (
-                    <li
-                      className={`list-group-item px-0 py-2 d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center gap-1 small ${
-                        index === pageMappings.length - 1
-                          ? "border-bottom-0 pb-0"
-                          : ""
-                      }`}
-                      key={sheet}
-                    >
-                      <span className="text-muted">{sheet}</span>
-                      <strong className="d-inline-flex align-items-center gap-1">
-                        <ArrowRight
-                          size={13}
-                          className="text-primary flex-shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>{destination}</span>
-                      </strong>
-                    </li>
-                  ))}
-                </ul>
+                <div className="table-responsive">
+                  <table className="table align-middle mb-0 small">
+                    <thead>
+                      <tr className="text-muted border-bottom">
+                        <th scope="col" className="fw-semibold">
+                          Sütun adı
+                        </th>
+                        <th scope="col" className="fw-semibold">
+                          Açıklama
+                        </th>
+                        <th scope="col" className="fw-semibold">
+                          Zorunluluk
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {excelTemplateColumns.map((col) => (
+                        <tr key={col.name}>
+                          <td className="fw-semibold text-dark">{col.name}</td>
+                          <td className="text-muted">{col.description}</td>
+                          <td>
+                            <span
+                              className={`badge rounded-pill px-2 py-1 ${
+                                col.required
+                                  ? "bg-primary-subtle text-primary"
+                                  : "bg-secondary-subtle text-secondary"
+                              }`}
+                            >
+                              {col.required ? "Zorunlu" : "Opsiyonel"}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </section>
           </div>
 
-          <div className="col-lg-6">
-            <section className="card border-0 shadow-sm rounded-3 h-100">
-              <div className="card-body p-3 p-sm-4 d-flex flex-column">
-                <h2 className="h6 fw-bold mb-3">2 · Doğrulama sonucu</h2>
-
-                <ul className="list-unstyled d-flex flex-column gap-2 mb-3">
-                  {validationResults.map((result) => {
-                    const isValid = result.type === "valid";
-                    return (
-                      <li
-                        className={`d-flex align-items-start gap-2 p-2 rounded-2 small ${
-                          isValid
-                            ? "bg-success bg-opacity-10 text-success-emphasis"
-                            : "bg-warning bg-opacity-10 text-warning-emphasis"
-                        }`}
-                        key={result.text}
-                      >
-                        {isValid ? (
-                          <CheckCircleFill
-                            size={15}
-                            className="text-success mt-1 flex-shrink-0"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <ExclamationTriangleFill
-                            size={15}
-                            className="text-warning mt-1 flex-shrink-0"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span>{result.text}</span>
-                      </li>
-                    );
-                  })}
+          <div className="col-xl-4">
+            <section className="card border shadow-none rounded-3 mb-3">
+              <div className="card-body p-3 p-sm-4">
+                <h2 className="h6 fw-bold mb-3 text-dark d-flex align-items-center gap-2">
+                  <InfoCircleFill size={15} aria-hidden="true" />
+                  <span>Yükleme kuralları</span>
+                </h2>
+                <ul className="list-unstyled small text-muted mb-3">
+                  {excelUploadGuidelines.map((rule) => (
+                    <li
+                      key={rule}
+                      className="d-flex align-items-start gap-2 mb-2"
+                    >
+                      <CheckCircleFill
+                        size={14}
+                        className="text-success mt-1 flex-shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{rule}</span>
+                    </li>
+                  ))}
                 </ul>
 
-                <p className="text-muted small mb-3">
-                  Aynı döneme elle girilmiş veri varsa kayıt çakışır;
-                  kaydetmeden önce hangisinin geçerli olacağı sorulur. Dosya
-                  seçimi şu an yalnızca arayüz önizlemesidir; sunucuya yükleme
-                  ve doğrulama servisi bağlı değildir.
-                </p>
-
-                {message && (
-                  <div
-                    className={`alert alert-${messageVariant} py-2 small d-flex justify-content-between align-items-center gap-2`}
-                    role="status"
-                  >
-                    <span>{message}</span>
-                    <button
-                      type="button"
-                      className="btn-close btn-sm"
-                      aria-label="Kapat"
-                      onClick={() => setMessage("")}
-                    />
+                <div className="border-top pt-3">
+                  <div className="small fw-semibold text-dark mb-2">
+                    Kontrol listesi
                   </div>
-                )}
-
-                <div className="d-flex flex-wrap gap-2 mt-auto pt-2">
-                  <button
-                    className="btn btn-primary btn-sm fw-semibold d-inline-flex align-items-center gap-2"
-                    type="button"
-                    onClick={handleComplete}
-                    disabled={!selectedFile}
-                  >
-                    <Check2Circle size={15} aria-hidden="true" />
-                    <span>Yüklemeyi tamamla</span>
-                  </button>
-                  <button
-                    className="btn btn-outline-secondary btn-sm fw-semibold d-inline-flex align-items-center gap-2"
-                    type="button"
-                    onClick={resetUpload}
-                  >
-                    <ArrowCounterclockwise size={15} aria-hidden="true" />
-                    <span>Düzelt ve yeniden yükle</span>
-                  </button>
+                  {excelChecklistItems.map((item) => (
+                    <div key={item} className="small text-muted mb-1">
+                      • {item}
+                    </div>
+                  ))}
                 </div>
               </div>
             </section>
+
+            {recentUploads.length > 0 && (
+              <section className="card border shadow-none rounded-3">
+                <div className="card-body p-3 p-sm-4">
+                  <h2 className="h6 fw-bold mb-3 text-dark">
+                    Oturum yüklemeleri
+                  </h2>
+                  <ul className="list-group list-group-flush small">
+                    {recentUploads.map((item) => (
+                      <li
+                        key={item.id}
+                        className="list-group-item px-0 d-flex justify-content-between align-items-start gap-2"
+                      >
+                        <div>
+                          <div className="fw-semibold text-dark">
+                            {item.fileName}
+                          </div>
+                          <div className="text-muted">
+                            {item.company} · {item.period} · {item.sizeKb} KB
+                          </div>
+                        </div>
+                        <span className="badge bg-success-subtle text-success">
+                          {item.time}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+            )}
           </div>
         </div>
       </div>
