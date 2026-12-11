@@ -12,6 +12,7 @@ import AdminRoute from "../components/AdminRoute";
 import CompanyComparisonPage from "../pages/CompanyComparisonPage";
 import CompanyDetailPage from "../pages/CompanyDetailPage";
 import TopicAnalysisPage from "../pages/TopicAnalysisPage";
+import DurationAnalysisPage from "../pages/DurationAnalysisPage";
 import ActionTrackingPage from "../pages/ActionTrackingPage";
 import ReportsGlossaryPage from "../pages/ReportsGlossaryPage";
 
@@ -32,6 +33,7 @@ export default function AppRoutes() {
       <Route path="/company-comparison" element={<CompanyComparisonPage />} />
       <Route path="/company-detail" element={<CompanyDetailPage />} />
       <Route path="/topic-analysis" element={<TopicAnalysisPage />} />
+      <Route path="/duration-analysis" element={<DurationAnalysisPage />} />
       <Route path="/action-tracking" element={<ActionTrackingPage />} />
       <Route path="/reports-and-glossary" element={<ReportsGlossaryPage />} />
       <Route
