@@ -13,6 +13,7 @@ import CompanyComparisonPage from "../pages/CompanyComparisonPage";
 import CompanyDetailPage from "../pages/CompanyDetailPage";
 import TopicAnalysisPage from "../pages/TopicAnalysisPage";
 import ActionTrackingPage from "../pages/ActionTrackingPage";
+import ReportsGlossaryPage from "../pages/ReportsGlossaryPage";
 
 export default function AppRoutes() {
   const navigate = useNavigate();
@@ -32,6 +33,7 @@ export default function AppRoutes() {
       <Route path="/company-detail" element={<CompanyDetailPage />} />
       <Route path="/topic-analysis" element={<TopicAnalysisPage />} />
       <Route path="/action-tracking" element={<ActionTrackingPage />} />
+      <Route path="/reports-and-glossary" element={<ReportsGlossaryPage />} />
       <Route
         path="/uploaded-documents"
         element={

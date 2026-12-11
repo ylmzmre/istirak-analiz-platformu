@@ -10,6 +10,7 @@ import {
   FolderCheck,
   Tags,
   ListCheck,
+  FileEarmarkText,
 } from "react-bootstrap-icons";
 
 function getIsAdmin() {
@@ -183,6 +184,21 @@ export default function DashboardSidebar({ activePage, isOpen, onClose }) {
                   aria-hidden="true"
                 />
                 Aksiyon takibi
+              </Link>
+
+              <Link
+                className={`nav-link d-flex align-items-center px-3 py-2 ${
+                  activePage === "reports-and-glossary" ? "active" : ""
+                }`}
+                to="/reports-and-glossary"
+                onClick={onClose}
+              >
+                <FileEarmarkText
+                  size={16}
+                  className="sb-nav-link-icon me-2 flex-shrink-0"
+                  aria-hidden="true"
+                />
+                Raporlar ve sözlük
               </Link>
             </div>
           </div>
