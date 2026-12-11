@@ -358,8 +358,8 @@ export default function DashboardPage() {
                     <span className="fw-semibold text-dark">
                       {activeYearItem.year} yılı detayı
                     </span>
-                    <div className="d-flex flex-wrap align-items-center gap-3 text-muted">
-                      <span>
+                    <div className="d-flex flex-wrap align-items-center gap-3">
+                      <span className="text-muted">
                         Toplam:{" "}
                         <strong className="text-dark">
                           {formatNumberTr(
@@ -367,34 +367,54 @@ export default function DashboardPage() {
                           )}
                         </strong>
                       </span>
-                      <span>
-                        Anında çözüm:{" "}
-                        <strong className="text-dark">
-                          {formatNumberTr(activeYearItem.resolved)}
-                        </strong>{" "}
-                        (%
-                        {Math.round(
-                          (activeYearItem.resolved /
-                            (activeYearItem.resolved +
-                              activeYearItem.forwarded)) *
-                            100,
-                        )}
-                        )
-                      </span>
-                      <span>
-                        Birime iletilen:{" "}
-                        <strong className="text-dark">
-                          {formatNumberTr(activeYearItem.forwarded)}
-                        </strong>{" "}
-                        (%
-                        {100 -
-                          Math.round(
+                      <span
+                        className="d-inline-flex align-items-center gap-1 fw-semibold"
+                        style={{ color: "#097953" }}
+                      >
+                        <span
+                          className="rounded-circle d-inline-block"
+                          style={{
+                            width: "8px",
+                            height: "8px",
+                            backgroundColor: "#097953",
+                          }}
+                        />
+                        <span>
+                          Anında çözüm:{" "}
+                          {formatNumberTr(activeYearItem.resolved)} (%
+                          {Math.round(
                             (activeYearItem.resolved /
                               (activeYearItem.resolved +
                                 activeYearItem.forwarded)) *
                               100,
                           )}
-                        )
+                          )
+                        </span>
+                      </span>
+                      <span
+                        className="d-inline-flex align-items-center gap-1 fw-semibold"
+                        style={{ color: "#b55309" }}
+                      >
+                        <span
+                          className="rounded-circle d-inline-block"
+                          style={{
+                            width: "8px",
+                            height: "8px",
+                            backgroundColor: "#b55309",
+                          }}
+                        />
+                        <span>
+                          Birime iletilen:{" "}
+                          {formatNumberTr(activeYearItem.forwarded)} (%
+                          {100 -
+                            Math.round(
+                              (activeYearItem.resolved /
+                                (activeYearItem.resolved +
+                                  activeYearItem.forwarded)) *
+                                100,
+                            )}
+                          )
+                        </span>
                       </span>
                       {isAdmin && (
                         <Link
@@ -459,7 +479,6 @@ export default function DashboardPage() {
                         key={item.year}
                         type="button"
                         onClick={() => setSelectedYear(item.year)}
-                        onMouseEnter={() => setSelectedYear(item.year)}
                         className={`btn btn-link p-0 text-decoration-none d-flex flex-column align-items-center flex-fill h-100 justify-content-end rounded-2 ${
                           isSelectedYear ? "bg-light" : ""
                         }`}
@@ -507,9 +526,8 @@ export default function DashboardPage() {
                 </div>
 
                 <p className="text-muted small mt-3 mb-0">
-                  Bir yıla tıklayarak veya üzerine gelerek detayını
-                  inceleyebilirsiniz. Yeşil: anında çözüm · Turuncu: birime
-                  iletilen
+                  Bir yıla tıklayarak detayını inceleyebilirsiniz. Yeşil: anında
+                  çözüm · Turuncu: birime iletilen
                 </p>
               </div>
             </section>

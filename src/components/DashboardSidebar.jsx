@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import {
   BarChartLine,
+  Building,
   CalendarCheck,
   CircleFill,
   Speedometer2,
@@ -135,6 +136,21 @@ export default function DashboardSidebar({ activePage, isOpen, onClose }) {
                   aria-hidden="true"
                 />
                 Firma karşılaştırma
+              </Link>
+
+              <Link
+                className={`nav-link d-flex align-items-center px-3 py-2 ${
+                  activePage === "company-detail" ? "active" : ""
+                }`}
+                to="/company-detail"
+                onClick={onClose}
+              >
+                <Building
+                  size={16}
+                  className="sb-nav-link-icon me-2 flex-shrink-0"
+                  aria-hidden="true"
+                />
+                Firma detayı
               </Link>
             </div>
           </div>

@@ -10,6 +10,7 @@ import WeeklyEntryPage from "../pages/WeeklyEntryPage";
 import UploadedDocumentsPage from "../pages/UploadedDocumentsPage";
 import AdminRoute from "../components/AdminRoute";
 import CompanyComparisonPage from "../pages/CompanyComparisonPage";
+import CompanyDetailPage from "../pages/CompanyDetailPage";
 
 export default function AppRoutes() {
   const navigate = useNavigate();
@@ -26,6 +27,7 @@ export default function AppRoutes() {
       <Route path="/upload-calendar" element={<UploadCalendarPage />} />
       <Route path="/weekly-entry" element={<WeeklyEntryPage />} />
       <Route path="/company-comparison" element={<CompanyComparisonPage />} />
+      <Route path="/company-detail" element={<CompanyDetailPage />} />
       <Route
         path="/uploaded-documents"
         element={
