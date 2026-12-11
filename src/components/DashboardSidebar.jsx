@@ -8,6 +8,8 @@ import {
   Upload,
   Table,
   FolderCheck,
+  Tags,
+  ListCheck,
 } from "react-bootstrap-icons";
 
 function getIsAdmin() {
@@ -151,6 +153,36 @@ export default function DashboardSidebar({ activePage, isOpen, onClose }) {
                   aria-hidden="true"
                 />
                 Firma detayı
+              </Link>
+
+              <Link
+                className={`nav-link d-flex align-items-center px-3 py-2 ${
+                  activePage === "topic-analysis" ? "active" : ""
+                }`}
+                to="/topic-analysis"
+                onClick={onClose}
+              >
+                <Tags
+                  size={16}
+                  className="sb-nav-link-icon me-2 flex-shrink-0"
+                  aria-hidden="true"
+                />
+                Konu analizi
+              </Link>
+
+              <Link
+                className={`nav-link d-flex align-items-center px-3 py-2 ${
+                  activePage === "action-tracking" ? "active" : ""
+                }`}
+                to="/action-tracking"
+                onClick={onClose}
+              >
+                <ListCheck
+                  size={16}
+                  className="sb-nav-link-icon me-2 flex-shrink-0"
+                  aria-hidden="true"
+                />
+                Aksiyon takibi
               </Link>
             </div>
           </div>
