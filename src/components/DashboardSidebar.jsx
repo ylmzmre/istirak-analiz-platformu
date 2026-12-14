@@ -13,6 +13,7 @@ import {
   ListCheck,
   FileEarmarkText,
 } from "react-bootstrap-icons";
+import AdminBadge from "./AdminBadge";
 
 function getIsAdmin() {
   try {
@@ -123,24 +124,28 @@ export default function DashboardSidebar({ activePage, isOpen, onClose }) {
                     className="sb-nav-link-icon me-2 flex-shrink-0"
                     aria-hidden="true"
                   />
-                  Yüklenen belgeler
+                  <span>Yüklenen belgeler</span>
+                  <AdminBadge />
                 </Link>
               )}
 
-              <Link
-                className={`nav-link d-flex align-items-center px-3 py-2 ${
-                  activePage === "company-comparison" ? "active" : ""
-                }`}
-                to="/company-comparison"
-                onClick={onClose}
-              >
-                <BarChartLine
-                  size={16}
-                  className="sb-nav-link-icon me-2 flex-shrink-0"
-                  aria-hidden="true"
-                />
-                Firma karşılaştırma
-              </Link>
+              {isAdmin && (
+                <Link
+                  className={`nav-link d-flex align-items-center px-3 py-2 ${
+                    activePage === "company-comparison" ? "active" : ""
+                  }`}
+                  to="/company-comparison"
+                  onClick={onClose}
+                >
+                  <BarChartLine
+                    size={16}
+                    className="sb-nav-link-icon me-2 flex-shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>Firma karşılaştırma</span>
+                  <AdminBadge />
+                </Link>
+              )}
 
               <Link
                 className={`nav-link d-flex align-items-center px-3 py-2 ${
