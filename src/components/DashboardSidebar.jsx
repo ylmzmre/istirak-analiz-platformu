@@ -147,20 +147,23 @@ export default function DashboardSidebar({ activePage, isOpen, onClose }) {
                 </Link>
               )}
 
-              <Link
-                className={`nav-link d-flex align-items-center px-3 py-2 ${
-                  activePage === "company-detail" ? "active" : ""
-                }`}
-                to="/company-detail"
-                onClick={onClose}
-              >
-                <Building
-                  size={16}
-                  className="sb-nav-link-icon me-2 flex-shrink-0"
-                  aria-hidden="true"
-                />
-                Firma detayı
-              </Link>
+              {isAdmin && (
+                <Link
+                  className={`nav-link d-flex align-items-center px-3 py-2 ${
+                    activePage === "company-detail" ? "active" : ""
+                  }`}
+                  to="/company-detail"
+                  onClick={onClose}
+                >
+                  <Building
+                    size={16}
+                    className="sb-nav-link-icon me-2 flex-shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>Firma detayı</span>
+                  <AdminBadge />
+                </Link>
+              )}
 
               <Link
                 className={`nav-link d-flex align-items-center px-3 py-2 ${
